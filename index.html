@@ -32,15 +32,16 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
+            <h1 class="font-bold text-base sm:text-lg leading-tight bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
               Liga de Voleibol Pride
             </h1>
+            <span id="cloudStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Local</span>
           </div>
           <p class="text-xs text-slate-400">FIVB · 2 de 3 Sets · 8 Equipos</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="loadData()" class="p-2 text-slate-300 hover:text-white bg-slate-800 border border-slate-700 rounded-lg" title="Actualizar datos">
+        <button onclick="loadData()" class="p-2 text-slate-300 hover:text-white bg-slate-800 border border-slate-700 rounded-lg" title="Sincronizar con Google Sheets">
           <i class="fa-solid fa-rotate" id="syncIcon"></i>
         </button>
         <button onclick="toggleAdminModal()" id="adminBtn" class="px-3.5 py-2 pride-btn text-white font-semibold rounded-lg text-sm transition shadow-md">
@@ -66,7 +67,7 @@
         <i class="fa-solid fa-shield-halved mr-1.5"></i> Equipos
       </button>
       <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
-        <i class="fa-solid fa-star mr-1.5"></i> Estadísticas y MVP
+        <i class="fa-solid fa-award mr-1.5"></i> Estadísticas y MVP
       </button>
       <button onclick="switchTab('payments')" id="tab-payments" class="tab-btn hidden whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-emerald-600 text-white">
         <i class="fa-solid fa-money-bill-wave mr-1.5"></i> Pagos
@@ -159,7 +160,7 @@
           <p class="text-xs text-slate-400" id="teamsSubtitle">Toca cualquier equipo para ver su ficha completa de estadísticas y MVPs.</p>
         </div>
         <button id="saveTeamsBtn" onclick="saveTeamsChanges()" class="hidden px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm transition">
-          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Equipos y Escudos
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Equipos en Sheets
         </button>
       </div>
       <div id="teamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -170,10 +171,15 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
       
       <!-- Tabla de Líderes MVP -->
-      <div class="bg-slate-900 p-5 rounded-xl border border-amber-500/30">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-amber-400"><i class="fa-solid fa-award mr-2"></i>Ranking de Jugadores MVP</h3>
-          <span class="text-xs text-slate-400">Nombrados partido a partido</span>
+      <div class="bg-slate-900 p-5 rounded-xl border border-amber-500/40 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-bold text-amber-400 text-base"><i class="fa-solid fa-award mr-2"></i>Ranking de Jugadores MVP</h3>
+            <p class="text-xs text-slate-400">Se asigna al capturar el marcador de cada partido en Rol de Juegos o Liguilla.</p>
+          </div>
+          <button onclick="shareWhatsApp('mvp')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp"></i> Compartir MVPs
+          </button>
         </div>
         <div id="mvpRankingList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
       </div>
@@ -215,16 +221,21 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: CONTROL DE PAGOS (SOLO ADMIN) -->
+    <!-- SECCIÓN 6: CONTROL DE PAGOS CON RUBROS DINÁMICOS (SOLO ADMIN) -->
     <section id="view-payments" class="hidden space-y-5">
       <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
         <div>
-          <h2 class="font-bold text-emerald-400 text-base"><i class="fa-solid fa-cash-register mr-1.5"></i>Control de Inscripción y Arbitrajes</h2>
-          <p class="text-xs text-slate-400">Toca cada celda para alternar entre <span class="text-emerald-400 font-semibold">Pagado</span>, <span class="text-amber-400 font-semibold">Parcial</span> y <span class="text-rose-400 font-semibold">Pendiente</span>.</p>
+          <h2 class="font-bold text-emerald-400 text-base"><i class="fa-solid fa-cash-register mr-1.5"></i>Control de Pagos y Rubros</h2>
+          <p class="text-xs text-slate-400">Toca cada celda para cambiar entre <span class="text-emerald-400 font-semibold">Pagado (✓)</span>, <span class="text-amber-400 font-semibold">Parcial (½)</span> y <span class="text-rose-400 font-semibold">Pendiente (—)</span>.</p>
         </div>
-        <button onclick="savePaymentsChanges()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm transition">
-          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Pagos
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="addPaymentColumn()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold rounded-lg text-xs transition">
+            <i class="fa-solid fa-plus mr-1"></i> Agregar Rubro
+          </button>
+          <button onclick="savePaymentsChanges()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Pagos en Sheets
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="paymentSummaryCards"></div>
@@ -232,21 +243,7 @@
       <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
-            <thead class="bg-slate-950 text-slate-300 uppercase border-b border-slate-800">
-              <tr>
-                <th class="px-3 py-3">Equipo</th>
-                <th class="px-2 py-3 text-center">Inscripción</th>
-                <th class="px-2 py-3 text-center">J1</th>
-                <th class="px-2 py-3 text-center">J2</th>
-                <th class="px-2 py-3 text-center">J3</th>
-                <th class="px-2 py-3 text-center">J4</th>
-                <th class="px-2 py-3 text-center">J5</th>
-                <th class="px-2 py-3 text-center">J6</th>
-                <th class="px-2 py-3 text-center">J7</th>
-                <th class="px-2 py-3 text-center">Liguilla</th>
-                <th class="px-3 py-3">Notas / Adeudo</th>
-              </tr>
-            </thead>
+            <thead id="paymentsHead" class="bg-slate-950 text-slate-300 uppercase border-b border-slate-800"></thead>
             <tbody id="paymentsBody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
@@ -257,7 +254,7 @@
     <section id="view-setup" class="hidden max-w-2xl mx-auto bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-5">
       <div>
         <h2 class="text-xl font-bold text-fuchsia-400">Generar Torneo (8 Equipos · 7 Jornadas)</h2>
-        <p class="text-sm text-slate-400 mt-1">Inicia el 27 de febrero con rotación automática de horarios cada 8 días.</p>
+        <p class="text-sm text-slate-400 mt-1">Inicia el 27 de febrero con rotación automática de horarios cada 8 días y respalda todo en Google Sheets.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="teamInputs"></div>
       
@@ -283,7 +280,7 @@
       </div>
 
       <button onclick="generateTournament()" class="w-full py-3 pride-btn text-white font-bold rounded-lg transition shadow-lg">
-        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Guardar
+        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Guardar en Google Sheets
       </button>
     </section>
 
@@ -357,11 +354,12 @@
       </div>
 
       <!-- Captura de MVP del Partido -->
-      <div class="bg-slate-950 p-3 rounded-lg border border-amber-500/30 space-y-1.5">
+      <div class="bg-slate-950 p-3 rounded-lg border border-amber-500/40 space-y-1.5">
         <label class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-award"></i> Jugador/a MVP del Partido (Opcional)
+          <i class="fa-solid fa-award"></i> Jugador/a MVP del Partido
         </label>
-        <input type="text" id="editMvpName" placeholder="Ej. Alex Ramírez (Valkirias)" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+        <input type="text" id="editMvpName" list="mvpSuggestions" placeholder="Ej. Alex Ramírez - Valkirias" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+        <datalist id="mvpSuggestions"></datalist>
       </div>
 
       <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-lg border border-slate-800">
@@ -372,7 +370,7 @@
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('matchModal')" class="px-4 py-2 bg-slate-800 rounded-lg text-sm">Cancelar</button>
         <button onclick="saveMatchResult()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm">
-          Guardar Partido
+          Guardar en Sheets
         </button>
       </div>
     </div>
@@ -389,7 +387,13 @@
     let currentJornada = "ALL";
     let editingMatchId = null;
     let editingContext = "regular";
-    let state = { teams: [], matches: [], playoffs: [], payments: [] };
+    let state = {
+      teams: [],
+      matches: [],
+      playoffs: [],
+      paymentColumns: ["Inscripción", "Arb. J1", "Arb. J2", "Arb. J3", "Arb. J4", "Arb. J5", "Arb. J6", "Arb. J7", "Liguilla"],
+      payments: []
+    };
 
     const teamInputsDiv = document.getElementById("teamInputs");
     for (let i = 1; i <= 8; i++) {
@@ -398,6 +402,17 @@
           <label class="text-xs text-slate-400">Equipo ${i}</label>
           <input type="text" id="t_in_${i}" value="Equipo ${i}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm mt-0.5" />
         </div>`;
+    }
+
+    function updateCloudBadge() {
+      const badge = document.getElementById("cloudStatusBadge");
+      if (API_URL && API_URL.startsWith("http")) {
+        badge.innerText = "Sheets Conectado";
+        badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-medium";
+      } else {
+        badge.innerText = "Modo Local";
+        badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      }
     }
 
     // ==========================================
@@ -414,9 +429,10 @@
     }
 
     // ==========================================
-    // CARGA Y GUARDADO DE DATOS
+    // CARGA Y GUARDADO EN GOOGLE SHEETS
     // ==========================================
     async function loadData() {
+      updateCloudBadge();
       const icon = document.getElementById("syncIcon");
       icon.classList.add("fa-spin");
 
@@ -428,16 +444,17 @@
             state.teams = data.teams;
             state.matches = data.matches || [];
             state.playoffs = data.playoffs || [];
-            state.payments = (data.payments && data.payments.length > 0) ? data.payments : buildDefaultPayments(state.teams);
+            if (data.paymentColumns && data.paymentColumns.length > 0) state.paymentColumns = data.paymentColumns;
+            state.payments = (data.payments && data.payments.length > 0) ? data.payments : buildDefaultPayments(state.teams, state.paymentColumns);
           } else {
             loadDemoData();
           }
         } catch (err) {
-          console.error("Error conectando a API:", err);
+          console.error("Error conectando a Google Sheets:", err);
           loadDemoData();
         }
       } else {
-        const saved = localStorage.getItem("voley_pride_v4");
+        const saved = localStorage.getItem("voley_pride_v5");
         if (saved) state = JSON.parse(saved);
         else loadDemoData();
       }
@@ -447,15 +464,30 @@
       renderAll();
     }
 
-    function buildDefaultPayments(teams) {
-      return teams.map(t => ({
-        teamId: t.id,
-        teamName: t.name,
-        inscripcion: "Pendiente",
-        j1: "Pendiente", j2: "Pendiente", j3: "Pendiente", j4: "Pendiente",
-        j5: "Pendiente", j6: "Pendiente", j7: "Pendiente", liguilla: "Pendiente",
-        notas: ""
-      }));
+    async function syncToCloud(payload) {
+      localStorage.setItem("voley_pride_v5", JSON.stringify(state));
+      if (API_URL) {
+        const icon = document.getElementById("syncIcon");
+        icon.classList.add("fa-spin");
+        try {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error("Error guardando en Google Sheets:", err);
+          alert("No se pudo sincronizar con Google Sheets. Verifica tu conexión.");
+        }
+        icon.classList.remove("fa-spin");
+      }
+    }
+
+    function buildDefaultPayments(teams, columns) {
+      return teams.map(t => {
+        const statuses = {};
+        columns.forEach(c => statuses[c] = "Pendiente");
+        return { teamId: t.id, teamName: t.name, statuses, notas: "" };
+      });
     }
 
     function loadDemoData() {
@@ -472,8 +504,8 @@
       state.teams = demo.map((d, idx) => ({ id: idx + 1, name: d.name, captain: "", color: d.color, logo: "" }));
       state.matches = buildBalancedRoundRobin(demo.map(d => d.name), "2027-02-27", 8, ["09:00", "10:15", "11:30", "12:45"]);
       state.playoffs = [];
-      state.payments = buildDefaultPayments(state.teams);
-      localStorage.setItem("voley_pride_v4", JSON.stringify(state));
+      state.payments = buildDefaultPayments(state.teams, state.paymentColumns);
+      localStorage.setItem("voley_pride_v5", JSON.stringify(state));
     }
 
     function syncSetupInputs() {
@@ -537,7 +569,7 @@
     }
 
     async function generateTournament() {
-      if (!confirm("¿Generar calendario nuevo a partir del 27 de febrero? Se reiniciarán los marcadores actuales.")) return;
+      if (!confirm("¿Generar calendario nuevo y guardarlo en Google Sheets? Se reiniciarán los marcadores actuales.")) return;
       const teamObjs = [];
       const names = [];
       for (let i = 1; i <= 8; i++) {
@@ -563,25 +595,25 @@
       state.teams = teamObjs;
       state.matches = buildBalancedRoundRobin(names, startDate, interval, timeSlots);
       state.playoffs = [];
-      state.payments = buildDefaultPayments(teamObjs);
+      state.payments = buildDefaultPayments(teamObjs, state.paymentColumns);
       const standings = calculateStandings();
 
-      if (API_URL) {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "initLeague", teams: teamObjs, matches: state.matches, payments: state.payments, standings })
-        });
-      } else {
-        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
-      }
+      await syncToCloud({
+        action: "initLeague",
+        teams: teamObjs,
+        matches: state.matches,
+        paymentColumns: state.paymentColumns,
+        payments: state.payments,
+        standings
+      });
 
-      alert("¡Torneo generado con éxito!");
+      alert("¡Torneo generado y guardado en Google Sheets!");
       switchTab("fixtures");
       renderAll();
     }
 
     // ==========================================
-    // LIGUILLA TOP 6 EN UN DÍA (1° Y 2° DIRECTO A SEMIS)
+    // LIGUILLA TOP 6 EN UN DÍA
     // ==========================================
     async function generatePlayoffsFromTop6() {
       const standings = calculateStandings();
@@ -593,7 +625,6 @@
       d.setDate(d.getDate() + 8);
       const finalDate = d.toISOString().split("T")[0];
 
-      // 1° = standings[0], 2° = standings[1], 3° = standings[2], 4° = standings[3], 5° = standings[4], 6° = standings[5]
       state.playoffs = [
         { id: 201, fase: "Repechaje A (3° vs 6°)", fecha: finalDate, hora: "09:00", local: standings[2].name, visitante: standings[5].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
         { id: 202, fase: "Repechaje B (4° vs 5°)", fecha: finalDate, hora: "10:00", local: standings[3].name, visitante: standings[4].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
@@ -603,15 +634,15 @@
         { id: 206, fase: "Gran Final", fecha: finalDate, hora: "14:30", local: "Ganador SF1", visitante: "Ganador SF2", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" }
       ];
 
-      await persistPlayoffs();
+      await syncToCloud({ action: "savePlayoffs", playoffs: state.playoffs });
       renderPlayoffs();
     }
 
     function autoAdvancePlayoffs() {
-      const repA = state.playoffs.find(p => p.id == 201); // 3 vs 6
-      const repB = state.playoffs.find(p => p.id == 202); // 4 vs 5
-      const sf1 = state.playoffs.find(p => p.id == 203);  // 1 vs Gan Rep B
-      const sf2 = state.playoffs.find(p => p.id == 204);  // 2 vs Gan Rep A
+      const repA = state.playoffs.find(p => p.id == 201);
+      const repB = state.playoffs.find(p => p.id == 202);
+      const sf1 = state.playoffs.find(p => p.id == 203);
+      const sf2 = state.playoffs.find(p => p.id == 204);
       const third = state.playoffs.find(p => p.id == 205);
       const finalMatch = state.playoffs.find(p => p.id == 206);
 
@@ -632,17 +663,6 @@
         const l2 = sf2.setsLocal > sf2.setsVisita ? sf2.visitante : sf2.local;
         finalMatch.visitante = w2;
         third.visitante = l2;
-      }
-    }
-
-    async function persistPlayoffs() {
-      if (API_URL) {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "savePlayoffs", playoffs: state.playoffs })
-        });
-      } else {
-        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
       }
     }
 
@@ -679,28 +699,54 @@
       state.teams = newTeams;
       const standings = calculateStandings();
 
-      if (API_URL) {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "saveTeams", teams: newTeams, matches: state.matches, payments: state.payments, standings })
-        });
-      } else {
-        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
-      }
+      await syncToCloud({
+        action: "saveTeams",
+        teams: newTeams,
+        matches: state.matches,
+        paymentColumns: state.paymentColumns,
+        payments: state.payments,
+        standings
+      });
 
       syncSetupInputs();
       renderAll();
-      alert("Equipos y escudos actualizados.");
+      alert("Equipos y escudos guardados en Google Sheets.");
     }
 
     // ==========================================
-    // CONTROL DE PAGOS
+    // CONTROL DE PAGOS CON RUBROS DINÁMICOS
     // ==========================================
-    function cyclePaymentStatus(teamIdx, field) {
+    function addPaymentColumn() {
+      const name = prompt("Nombre del nuevo rubro de pago (ej. Arbitraje J8, Multa, Credenciales, Uniforme):");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (state.paymentColumns.includes(clean)) {
+        alert("Ese rubro ya existe.");
+        return;
+      }
+      state.paymentColumns.push(clean);
+      state.payments.forEach(p => {
+        if (!p.statuses) p.statuses = {};
+        p.statuses[clean] = "Pendiente";
+      });
+      renderPayments();
+    }
+
+    function removePaymentColumn(colName) {
+      if (!confirm(`¿Eliminar la columna "${colName}" de pagos?`)) return;
+      state.paymentColumns = state.paymentColumns.filter(c => c !== colName);
+      state.payments.forEach(p => {
+        if (p.statuses) delete p.statuses[colName];
+      });
+      renderPayments();
+    }
+
+    function cyclePaymentStatus(teamIdx, colName) {
       const order = ["Pendiente", "Parcial", "Pagado"];
-      const current = state.payments[teamIdx][field] || "Pendiente";
+      if (!state.payments[teamIdx].statuses) state.payments[teamIdx].statuses = {};
+      const current = state.payments[teamIdx].statuses[colName] || "Pendiente";
       const next = order[(order.indexOf(current) + 1) % order.length];
-      state.payments[teamIdx][field] = next;
+      state.payments[teamIdx].statuses[colName] = next;
       renderPayments();
     }
 
@@ -709,35 +755,33 @@
     }
 
     async function savePaymentsChanges() {
-      if (API_URL) {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "savePayments", payments: state.payments })
-        });
-      } else {
-        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
-      }
-      alert("Registro de pagos guardado.");
+      await syncToCloud({
+        action: "savePayments",
+        paymentColumns: state.paymentColumns,
+        payments: state.payments
+      });
+      alert("Registro de pagos y rubros guardado en Google Sheets.");
     }
 
     function renderPayments() {
       if (!state.payments || state.payments.length === 0) {
-        state.payments = buildDefaultPayments(state.teams);
+        state.payments = buildDefaultPayments(state.teams, state.paymentColumns);
       }
-      const fields = ["inscripcion", "j1", "j2", "j3", "j4", "j5", "j6", "j7", "liguilla"];
+      const cols = state.paymentColumns;
       let paidCount = 0, partialCount = 0, pendingCount = 0;
 
       state.payments.forEach(p => {
-        fields.forEach(f => {
-          if (p[f] === "Pagado") paidCount++;
-          else if (p[f] === "Parcial") partialCount++;
+        cols.forEach(c => {
+          const st = (p.statuses && p.statuses[c]) || "Pendiente";
+          if (st === "Pagado") paidCount++;
+          else if (st === "Parcial") partialCount++;
           else pendingCount++;
         });
       });
 
       document.getElementById("paymentSummaryCards").innerHTML = `
         <div class="bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
-          <div class="text-xs text-slate-400">Conceptos Pagados</div>
+          <div class="text-xs text-slate-400">Rubros Pagados</div>
           <div class="text-2xl font-bold text-emerald-400 mt-1">${paidCount}</div>
         </div>
         <div class="bg-slate-900 p-4 rounded-xl border border-amber-500/30">
@@ -745,9 +789,24 @@
           <div class="text-2xl font-bold text-amber-400 mt-1">${partialCount}</div>
         </div>
         <div class="bg-slate-900 p-4 rounded-xl border border-rose-500/30">
-          <div class="text-xs text-slate-400">Conceptos Pendientes</div>
+          <div class="text-xs text-slate-400">Rubros Pendientes</div>
           <div class="text-2xl font-bold text-rose-400 mt-1">${pendingCount}</div>
         </div>`;
+
+      document.getElementById("paymentsHead").innerHTML = `
+        <tr>
+          <th class="px-3 py-3">Equipo</th>
+          ${cols.map(c => `
+            <th class="px-2 py-3 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1">
+                <span>${c}</span>
+                <button onclick="removePaymentColumn('${c.replace(/'/g, "\\'")}')" class="text-slate-500 hover:text-rose-400 text-[10px]" title="Eliminar rubro">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </th>`).join("")}
+          <th class="px-3 py-3">Notas / Adeudo</th>
+        </tr>`;
 
       const badgeStyle = {
         "Pagado": "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
@@ -763,11 +822,11 @@
               <span>${p.teamName}</span>
             </div>
           </td>
-          ${fields.map(f => {
-            const st = p[f] || "Pendiente";
+          ${cols.map(c => {
+            const st = (p.statuses && p.statuses[c]) || "Pendiente";
             return `
               <td class="px-1.5 py-2.5 text-center">
-                <button onclick="cyclePaymentStatus(${idx}, '${f}')" class="px-2 py-1 rounded border text-[11px] font-semibold transition ${badgeStyle[st]}">
+                <button onclick="cyclePaymentStatus(${idx}, '${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded border text-[11px] font-semibold transition ${badgeStyle[st]}">
                   ${st === "Pagado" ? "✓" : (st === "Parcial" ? "½" : "—")}
                 </button>
               </td>`;
@@ -937,7 +996,7 @@
               <span class="truncate text-left">${m.visitante}</span>
             </div>
           </div>
-          ${m.mvp ? `<div class="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded flex items-center gap-1.5"><i class="fa-solid fa-award"></i> MVP: <strong>${m.mvp}</strong></div>` : ''}
+          ${m.mvp ? `<div class="text-[11px] text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded flex items-center gap-1.5"><i class="fa-solid fa-award text-amber-400"></i> MVP: <strong>${m.mvp}</strong></div>` : ''}
           <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
             <span class="text-slate-400">${setsDetail.length ? `Sets: ${setsDetail.join(' | ')}` : 'Pendiente por jugar'}</span>
             ${isAdmin ? `<button onclick="openEditMatch(${m.id}, '${context}')" class="px-2.5 py-1 bg-fuchsia-500/20 text-fuchsia-300 hover:bg-fuchsia-500 hover:text-white rounded font-medium transition">
@@ -1005,6 +1064,17 @@
       }
     }
 
+    function getMvpRanking() {
+      const mvpCounts = {};
+      [...state.matches, ...(state.playoffs || [])].forEach(m => {
+        if (m.mvp && m.mvp.trim()) {
+          const key = m.mvp.trim();
+          mvpCounts[key] = (mvpCounts[key] || 0) + 1;
+        }
+      });
+      return Object.entries(mvpCounts).sort((a, b) => b[1] - a[1]);
+    }
+
     function renderStats(standings) {
       const played = state.matches.filter(m => m.estado === "Finalizado");
       let totalSets = 0, totalPts = 0;
@@ -1032,22 +1102,15 @@
         </div>`;
 
       // Ranking de MVPs
-      const mvpCounts = {};
-      [...state.matches, ...(state.playoffs || [])].forEach(m => {
-        if (m.mvp && m.mvp.trim()) {
-          const key = m.mvp.trim();
-          mvpCounts[key] = (mvpCounts[key] || 0) + 1;
-        }
-      });
-      const mvpSorted = Object.entries(mvpCounts).sort((a, b) => b[1] - a[1]);
+      const mvpSorted = getMvpRanking();
       const mvpDiv = document.getElementById("mvpRankingList");
       if (mvpSorted.length === 0) {
-        mvpDiv.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Aún no se han registrado MVPs. Se agregan al capturar cada marcador.</p>`;
+        mvpDiv.innerHTML = `<p class="text-xs text-slate-400 col-span-full bg-slate-950 p-3 rounded-lg border border-slate-800">Aún no se han registrado MVPs. Entra como Admin, captura un marcador y escribe el nombre del MVP del partido para verlo aquí.</p>`;
       } else {
         mvpDiv.innerHTML = mvpSorted.map(([player, count], idx) => `
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex items-center justify-between">
+          <div class="bg-slate-950 border ${idx === 0 ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg p-3 flex items-center justify-between">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-6 h-6 rounded-full ${idx === 0 ? 'bg-amber-500 text-slate-950' : 'bg-amber-500/20 text-amber-400'} font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
               <span class="text-sm font-semibold text-white truncate">${player}</span>
             </div>
             <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold shrink-0">${count} MVP</span>
@@ -1192,6 +1255,13 @@
           const score = p.estado === "Finalizado" ? `✅ *${p.setsLocal} - ${p.setsVisita}*` : "🆚";
           text += `🔥 *${p.fase}* (${p.hora} hrs)\n${p.local} ${score} ${p.visitante}\n\n`;
         });
+      } else if (type === "mvp") {
+        const mvps = getMvpRanking();
+        text = `🏅 *RANKING DE JUGADORES MVP - LIGA PRIDE* 🏅\n\n`;
+        if (mvps.length === 0) text += "Aún sin registros.";
+        else mvps.forEach(([player, count], idx) => {
+          text += `${idx + 1}. *${player}* — ${count} MVP\n`;
+        });
       }
       window.open(`https://wa.me/?text=${encodeURIComponent(text.trim())}`, "_blank");
     }
@@ -1212,6 +1282,10 @@
       document.getElementById("editFecha").value = m.fecha;
       document.getElementById("editHora").value = m.hora;
       document.getElementById("editMvpName").value = m.mvp || "";
+
+      // Sugerencias de MVPs ya registrados
+      const mvps = getMvpRanking();
+      document.getElementById("mvpSuggestions").innerHTML = mvps.map(([p]) => `<option value="${p}">`).join("");
 
       const playoffEditor = document.getElementById("playoffTeamsEditor");
       if (context === "playoff") {
@@ -1279,17 +1353,10 @@
 
       if (editingContext === "regular") {
         const standings = calculateStandings();
-        if (API_URL) {
-          await fetch(API_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "updateMatch", match: m, standings })
-          });
-        } else {
-          localStorage.setItem("voley_pride_v4", JSON.stringify(state));
-        }
+        await syncToCloud({ action: "updateMatch", match: m, standings });
       } else {
         autoAdvancePlayoffs();
-        await persistPlayoffs();
+        await syncToCloud({ action: "savePlayoffs", playoffs: state.playoffs });
       }
 
       closeModal("matchModal");
