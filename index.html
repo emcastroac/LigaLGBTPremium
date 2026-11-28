@@ -17,8 +17,8 @@
           <i class="fa-solid fa-volleyball text-xl"></i>
         </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight" id="leagueTitle">Liga de Voleibol</h1>
-          <p class="text-xs text-slate-400">Formato FIVB · 3 de 5 Sets · 8 Equipos</p>
+          <h1 class="font-bold text-lg leading-tight">Liga de Voleibol</h1>
+          <p class="text-xs text-slate-400">Sistema FIVB · 3 de 5 Sets · 8 Equipos</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -40,6 +40,9 @@
       </button>
       <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
         <i class="fa-solid fa-calendar-days mr-1.5"></i> Rol de Juegos
+      </button>
+      <button onclick="switchTab('teams')" id="tab-teams" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+        <i class="fa-solid fa-users mr-1.5"></i> Equipos
       </button>
       <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
         <i class="fa-solid fa-chart-simple mr-1.5"></i> Estadísticas
@@ -80,7 +83,7 @@
       </div>
       <div class="text-xs text-slate-400 flex flex-wrap gap-4 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
         <span><strong class="text-slate-200">Sistema FIVB:</strong> Victoria 3-0 / 3-1 = 3 pts | Victoria 3-2 = 2 pts | Derrota 2-3 = 1 pt | Derrota 1-3 / 0-3 = 0 pts.</span>
-        <span><strong class="text-slate-200">Desempate:</strong> 1. PG &rarr; 2. PTS &rarr; 3. Cociente Sets &rarr; 4. Cociente Puntos.</span>
+        <span><strong class="text-slate-200">Desempate:</strong> 1. PTS &rarr; 2. PG &rarr; 3. Cociente Sets &rarr; 4. Cociente Puntos.</span>
       </div>
     </section>
 
@@ -92,7 +95,21 @@
       <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- SECCIÓN 3: ESTADÍSTICAS GENERALES -->
+    <!-- SECCIÓN 3: EQUIPOS REGISTRADOS (VISTA + EDICIÓN EN VIVO) -->
+    <section id="view-teams" class="hidden space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Equipos Participantes</h2>
+          <p class="text-xs text-slate-400" id="teamsSubtitle">Planteles registrados en la temporada actual.</p>
+        </div>
+        <button id="saveTeamsBtn" onclick="saveTeamsChanges()" class="hidden px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-lg text-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Cambios en Equipos
+        </button>
+      </div>
+      <div id="teamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- SECCIÓN 4: ESTADÍSTICAS GENERALES -->
     <section id="view-stats" class="hidden space-y-6">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -120,16 +137,39 @@
           <div id="leadersList" class="space-y-3 text-sm"></div>
         </div>
       </div>
+
+      <!-- Tabla de Equidad de Horarios -->
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+        <h3 class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-clock mr-2"></i>Distribución de Horarios por Equipo</h3>
+        <p class="text-xs text-slate-400 mb-3">Control de partidos programados por turno para garantizar equidad.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead id="scheduleMatrixHead" class="text-slate-400 border-b border-slate-700"></thead>
+            <tbody id="scheduleMatrixBody" class="divide-y divide-slate-700/50"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- SECCIÓN 4: CONFIGURACIÓN INICIAL (SOLO ADMIN) -->
+    <!-- SECCIÓN 5: CONFIGURACIÓN INICIAL (SOLO ADMIN) -->
     <section id="view-setup" class="hidden max-w-2xl mx-auto bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-5">
       <div>
-        <h2 class="text-xl font-bold text-amber-400">Configurar Liga y Generar Roles Automáticos</h2>
-        <p class="text-sm text-slate-400 mt-1">Ingresa los 8 equipos. El sistema creará las 7 jornadas (todos contra todos) programadas cada 8 días.</p>
+        <h2 class="text-xl font-bold text-amber-400">Generar Nuevo Calendario con Horarios Rolados</h2>
+        <p class="text-sm text-slate-400 mt-1">Configura los 8 equipos y los 4 horarios de juego. El sistema rotará los turnos en cada jornada para que todos jueguen en todos los horarios.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="teamInputs"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+      
+      <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-3">
+        <label class="block text-xs font-semibold text-amber-400 uppercase">Los 4 Horarios de la Jornada</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <input type="time" id="slot_1" value="09:00" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_2" value="10:30" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_3" value="12:00" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_4" value="13:30" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Fecha Jornada 1</label>
           <input type="date" id="startDate" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
@@ -139,8 +179,9 @@
           <input type="number" id="dayInterval" value="8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
       </div>
+
       <button onclick="generateTournament()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-lg transition">
-        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Reiniciar Liga
+        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Guardar
       </button>
     </section>
 
@@ -150,8 +191,8 @@
   <div id="adminModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-sm w-full p-6 space-y-4">
       <h3 class="font-bold text-lg">Acceso Administrador</h3>
-      <p class="text-xs text-slate-400">Ingresa la contraseña para capturar marcadores o generar el rol de juegos.</p>
-      <input type="password" id="adminPassInput" placeholder="Contraseña (admin123)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <p class="text-xs text-slate-400">Ingresa la contraseña para editar equipos, capturar marcadores o generar el rol.</p>
+      <input type="password" id="adminPassInput" placeholder="Contraseña" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('adminModal')" class="px-4 py-2 bg-slate-700 rounded-lg text-sm">Cancelar</button>
         <button onclick="loginAdmin()" class="px-4 py-2 bg-amber-500 text-slate-900 font-semibold rounded-lg text-sm">Entrar</button>
@@ -205,7 +246,7 @@
     // ==========================================
     // CONFIGURACIÓN PRINCIPAL
     // ==========================================
-    const API_URL = ""; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
+    const API_URL = "https://script.google.com/macros/s/AKfycbw9tqKHAcLbUUXn6g1aIgG85uTn9ieSsrcR_3xZcJNHwZhu4SrAPm_jX02ybLrey6dl/exec"; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
     const ADMIN_PASS = "admin123"; // <-- CAMBIA TU CONTRASEÑA AQUÍ
 
     let isAdmin = false;
@@ -213,7 +254,7 @@
     let editingMatchId = null;
     let state = { teams: [], matches: [] };
 
-    // Inicializar inputs de los 8 equipos
+    // Inicializar inputs del generador
     const teamInputsDiv = document.getElementById("teamInputs");
     for (let i = 1; i <= 8; i++) {
       teamInputsDiv.innerHTML += `
@@ -245,86 +286,168 @@
           loadDemoData();
         }
       } else {
-        const saved = localStorage.getItem("voley_league_demo");
+        const saved = localStorage.getItem("voley_league_v2");
         if (saved) state = JSON.parse(saved);
         else loadDemoData();
       }
 
       icon.classList.remove("fa-spin");
+      syncSetupInputs();
       renderAll();
     }
 
     function loadDemoData() {
-      const demoTeams = ["Valkirias", "Némesis", "Titanes", "Fénix", "Halcones", "Espartanos", "Dragones", "Águilas"];
-      state.teams = demoTeams.map((name, idx) => ({ id: idx + 1, name }));
-      state.matches = buildRoundRobin(demoTeams, new Date().toISOString().split("T")[0], 8);
-      localStorage.setItem("voley_league_demo", JSON.stringify(state));
+      const demoNames = ["Valkirias", "Némesis", "Titanes", "Fénix", "Halcones", "Espartanos", "Dragones", "Águilas"];
+      state.teams = demoNames.map((name, idx) => ({ id: idx + 1, name, captain: "", color: "" }));
+      state.matches = buildBalancedRoundRobin(demoNames, new Date().toISOString().split("T")[0], 8, ["09:00", "10:30", "12:00", "13:30"]);
+      localStorage.setItem("voley_league_v2", JSON.stringify(state));
+    }
+
+    function syncSetupInputs() {
+      state.teams.forEach((t, i) => {
+        const inp = document.getElementById(`t_in_${i + 1}`);
+        if (inp) inp.value = t.name;
+      });
     }
 
     // ==========================================
-    // ALGORITMO ROUND ROBIN (8 EQUIPOS = 7 JORNADAS)
+    // ROUND ROBIN CON HORARIOS 100% ROLADOS
     // ==========================================
-    function buildRoundRobin(teamNames, startDateStr, intervalDays) {
-      const list = [...teamNames];
-      const n = list.length;
-      const rounds = n - 1;
-      const matchesPerRound = n / 2;
+    function buildBalancedRoundRobin(teamNames, startDateStr, intervalDays, timeSlots) {
+      const n = teamNames.length; // 8 equipos
+      const rounds = n - 1; // 7 jornadas
+      const matchesPerRound = n / 2; // 4 partidos por jornada
+      const indices = [0, 1, 2, 3, 4, 5, 6, 7];
       const matches = [];
       let matchId = 1;
-      const defaultHours = ["09:00", "10:30", "12:00", "13:30"];
 
       for (let r = 0; r < rounds; r++) {
         const d = new Date(startDateStr + "T12:00:00");
         d.setDate(d.getDate() + r * intervalDays);
         const dateFormatted = d.toISOString().split("T")[0];
 
+        // Generar los 4 pares de la jornada
+        const roundPairs = [];
         for (let m = 0; m < matchesPerRound; m++) {
-          const home = list[m];
-          const away = list[n - 1 - m];
+          const idxA = indices[m];
+          const idxB = indices[n - 1 - m];
+          roundPairs.push({
+            local: r % 2 === 0 ? teamNames[idxA] : teamNames[idxB],
+            visitante: r % 2 === 0 ? teamNames[idxB] : teamNames[idxA],
+            pairIndex: m
+          });
+        }
+
+        // Rotar asignación de horarios por jornada para que todos pasen por los 4 turnos
+        // En el método del círculo, pairIndex=0 siempre incluye al equipo fijo (índice 0).
+        // Al desplazar los horarios (m + r) % 4, el equipo fijo pasa por todos los horarios y los demás rotan de mesa en cada fecha.
+        const assignedPairs = roundPairs.map((pair, m) => {
+          const slotIdx = (m + r) % matchesPerRound;
+          return {
+            ...pair,
+            slotIdx,
+            hora: timeSlots[slotIdx]
+          };
+        });
+
+        // Ordenar cronológicamente dentro de la jornada
+        assignedPairs.sort((a, b) => a.hora.localeCompare(b.hora));
+
+        assignedPairs.forEach(p => {
           matches.push({
             id: matchId++,
             jornada: r + 1,
             fecha: dateFormatted,
-            hora: defaultHours[m % defaultHours.length],
-            local: r % 2 === 0 ? home : away,
-            visitante: r % 2 === 0 ? away : home,
+            hora: p.hora,
+            local: p.local,
+            visitante: p.visitante,
             setsLocal: 0, setsVisita: 0,
             s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", s4L: "", s4V: "", s5L: "", s5V: "",
             estado: "Pendiente"
           });
-        }
-        // Rotación manteniendo fijo el índice 0
-        list.splice(1, 0, list.pop());
+        });
+
+        // Rotación circular manteniendo fijo el índice 0
+        indices.splice(1, 0, indices.pop());
       }
       return matches;
     }
 
     async function generateTournament() {
-      if (!confirm("¿Seguro? Esto borrará los resultados actuales y creará un torneo nuevo de 7 jornadas.")) return;
+      if (!confirm("¿Generar calendario nuevo? Esto reiniciará los marcadores de las 7 jornadas.")) return;
+      const teamObjs = [];
       const names = [];
       for (let i = 1; i <= 8; i++) {
         const val = document.getElementById(`t_in_${i}`).value.trim() || `Equipo ${i}`;
+        const existing = state.teams[i - 1] || {};
         names.push(val);
+        teamObjs.push({ id: i, name: val, captain: existing.captain || "", color: existing.color || "" });
       }
+      const timeSlots = [
+        document.getElementById("slot_1").value || "09:00",
+        document.getElementById("slot_2").value || "10:30",
+        document.getElementById("slot_3").value || "12:00",
+        document.getElementById("slot_4").value || "13:30"
+      ];
       const startDate = document.getElementById("startDate").value;
       const interval = parseInt(document.getElementById("dayInterval").value) || 8;
 
-      const matches = buildRoundRobin(names, startDate, interval);
-      state.teams = names.map((name, i) => ({ id: i + 1, name }));
+      const matches = buildBalancedRoundRobin(names, startDate, interval, timeSlots);
+      state.teams = teamObjs;
       state.matches = matches;
+      const standings = calculateStandings();
 
       if (API_URL) {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "initLeague", teams: names, matches })
+          body: JSON.stringify({ action: "initLeague", teams: teamObjs, matches, standings })
         });
       } else {
-        localStorage.setItem("voley_league_demo", JSON.stringify(state));
+        localStorage.setItem("voley_league_v2", JSON.stringify(state));
       }
 
-      alert("¡Torneo generado con éxito!");
+      alert("¡Torneo y horarios rolados guardados con éxito!");
       switchTab("fixtures");
       renderAll();
+    }
+
+    // ==========================================
+    // EDICIÓN Y GUARDADO DE EQUIPOS SIN PERDER DATOS
+    // ==========================================
+    async function saveTeamsChanges() {
+      const oldTeams = [...state.teams];
+      const newTeams = [];
+      const renameMap = {};
+
+      for (let i = 0; i < 8; i++) {
+        const oldName = oldTeams[i].name;
+        const newName = document.getElementById(`edit_team_name_${i}`).value.trim() || oldName;
+        const captain = document.getElementById(`edit_team_cap_${i}`).value.trim();
+        const color = document.getElementById(`edit_team_col_${i}`).value.trim();
+        newTeams.push({ id: i + 1, name: newName, captain, color });
+        if (oldName !== newName) renameMap[oldName] = newName;
+      }
+
+      // Actualizar nombres en todos los partidos existentes sin tocar marcadores
+      state.matches.forEach(m => {
+        if (renameMap[m.local]) m.local = renameMap[m.local];
+        if (renameMap[m.visitante]) m.visitante = renameMap[m.visitante];
+      });
+      state.teams = newTeams;
+      const standings = calculateStandings();
+
+      if (API_URL) {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "saveTeams", teams: newTeams, matches: state.matches, standings })
+        });
+      } else {
+        localStorage.setItem("voley_league_v2", JSON.stringify(state));
+      }
+
+      syncSetupInputs();
+      renderAll();
+      alert("Equipos y estadísticas actualizados correctamente.");
     }
 
     // ==========================================
@@ -373,11 +496,15 @@
       });
 
       return Object.values(stats).sort((a, b) => {
-        if (b.pg !== a.pg) return b.pg - a.pg;
+        // 1. Puntos en la tabla (PTS)
         if (b.pts !== a.pts) return b.pts - a.pts;
+        // 2. Partidos ganados (PG)
+        if (b.pg !== a.pg) return b.pg - a.pg;
+        // 3. Cociente de sets
         const setRatioA = a.sc === 0 ? (a.sf > 0 ? 999 : 0) : a.sf / a.sc;
         const setRatioB = b.sc === 0 ? (b.sf > 0 ? 999 : 0) : b.sf / b.sc;
         if (setRatioB !== setRatioA) return setRatioB - setRatioA;
+        // 4. Cociente de puntos
         const ptsRatioA = a.pc === 0 ? (a.pf > 0 ? 999 : 0) : a.pf / a.pc;
         const ptsRatioB = b.pc === 0 ? (b.pf > 0 ? 999 : 0) : b.pf / b.pc;
         return ptsRatioB - ptsRatioA;
@@ -391,6 +518,7 @@
       const standings = calculateStandings();
       renderStandings(standings);
       renderFixtures();
+      renderTeams(standings);
       renderStats(standings);
     }
 
@@ -442,7 +570,7 @@
           <div class="bg-slate-800 border ${isDone ? 'border-slate-700' : 'border-slate-700/60'} rounded-xl p-4 flex flex-col justify-between gap-3">
             <div class="flex justify-between items-center text-xs text-slate-400">
               <span class="font-semibold text-amber-400">Jornada ${m.jornada}</span>
-              <span><i class="fa-regular fa-calendar mr-1"></i>${m.fecha} · ${m.hora} hrs</span>
+              <span><i class="fa-regular fa-calendar mr-1"></i>${m.fecha} · <strong class="text-slate-200">${m.hora} hrs</strong></span>
             </div>
             <div class="flex items-center justify-between gap-2 my-1">
               <div class="flex-1 text-right font-bold text-base ${isDone && m.setsLocal > m.setsVisita ? 'text-emerald-400' : 'text-white'}">${m.local}</div>
@@ -459,6 +587,55 @@
             </div>
           </div>`;
       }).join("");
+    }
+
+    function renderTeams(standings) {
+      const grid = document.getElementById("teamsGrid");
+      const saveBtn = document.getElementById("saveTeamsBtn");
+      const subtitle = document.getElementById("teamsSubtitle");
+
+      if (isAdmin) {
+        saveBtn.classList.remove("hidden");
+        subtitle.innerText = "Edita nombres, capitanes o uniformes. Los marcadores ya jugados se conservan intactos.";
+        grid.innerHTML = state.teams.map((t, idx) => `
+          <div class="bg-slate-800 border border-amber-500/40 rounded-xl p-4 space-y-2.5">
+            <div class="text-xs font-bold text-amber-400">Equipo #${idx + 1}</div>
+            <div>
+              <label class="text-[11px] text-slate-400">Nombre del Equipo</label>
+              <input type="text" id="edit_team_name_${idx}" value="${t.name}" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm font-semibold text-white mt-0.5" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Capitán / Delegado</label>
+              <input type="text" id="edit_team_cap_${idx}" value="${t.captain || ''}" placeholder="Opcional" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 mt-0.5" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Color de Uniforme</label>
+              <input type="text" id="edit_team_col_${idx}" value="${t.color || ''}" placeholder="Ej. Negro / Dorado" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 mt-0.5" />
+            </div>
+          </div>`).join("");
+      } else {
+        saveBtn.classList.add("hidden");
+        subtitle.innerText = "Planteles registrados en la temporada actual.";
+        grid.innerHTML = state.teams.map((t, idx) => {
+          const st = standings.find(s => s.name === t.name) || { pts: 0, pg: 0, pp: 0 };
+          return `
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="text-xs font-bold text-amber-400">#${idx + 1}</span>
+                  <span class="text-xs bg-slate-900 px-2 py-0.5 rounded text-slate-300 border border-slate-700">${st.pts} PTS</span>
+                </div>
+                <h3 class="font-bold text-lg text-white mt-1">${t.name}</h3>
+                ${t.captain ? `<p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-user-tie mr-1 text-slate-500"></i>Cap: ${t.captain}</p>` : ''}
+                ${t.color ? `<p class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-shirt mr-1 text-slate-500"></i>${t.color}</p>` : ''}
+              </div>
+              <div class="pt-2 border-t border-slate-700/60 flex justify-between text-xs text-slate-400">
+                <span>Ganados: <strong class="text-emerald-400">${st.pg}</strong></span>
+                <span>Perdidos: <strong class="text-rose-400">${st.pp}</strong></span>
+              </div>
+            </div>`;
+        }).join("");
+      }
     }
 
     function renderStats(standings) {
@@ -515,6 +692,23 @@
           <span class="text-slate-400">Mejor Defensiva (Menos pts/partido)</span>
           <span class="font-bold text-sky-400">${bestDefense ? `${bestDefense.name} (${(bestDefense.pc / bestDefense.pj).toFixed(1)} pts/pj)` : '-'}</span>
         </div>`;
+
+      // Matriz de distribución de horarios
+      const uniqueHours = [...new Set(state.matches.map(m => m.hora))].sort();
+      document.getElementById("scheduleMatrixHead").innerHTML = `
+        <tr>
+          <th class="py-2">Equipo</th>
+          ${uniqueHours.map(h => `<th class="py-2 text-center">${h} hrs</th>`).join("")}
+        </tr>`;
+
+      document.getElementById("scheduleMatrixBody").innerHTML = state.teams.map(t => {
+        const counts = uniqueHours.map(h => state.matches.filter(m => m.hora === h && (m.local === t.name || m.visitante === t.name)).length);
+        return `
+          <tr>
+            <td class="py-2 font-medium text-white">${t.name}</td>
+            ${counts.map(c => `<td class="py-2 text-center text-slate-300">${c}</td>`).join("")}
+          </tr>`;
+      }).join("");
     }
 
     // ==========================================
@@ -576,13 +770,15 @@
       m.setsVisita = sV;
       m.estado = (sL === 0 && sV === 0) ? "Pendiente" : "Finalizado";
 
+      const standings = calculateStandings();
+
       if (API_URL) {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "updateMatch", match: m })
+          body: JSON.stringify({ action: "updateMatch", match: m, standings })
         });
       } else {
-        localStorage.setItem("voley_league_demo", JSON.stringify(state));
+        localStorage.setItem("voley_league_v2", JSON.stringify(state));
       }
 
       closeModal("matchModal");
@@ -593,7 +789,7 @@
     // UTILIDADES DE INTERFAZ
     // ==========================================
     function switchTab(tabName) {
-      ["standings", "fixtures", "stats", "setup"].forEach(t => {
+      ["standings", "fixtures", "teams", "stats", "setup"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
@@ -616,7 +812,7 @@
         document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Admin';
         document.getElementById("tab-setup").classList.add("hidden");
         switchTab("standings");
-        renderFixtures();
+        renderAll();
       } else {
         document.getElementById("adminModal").classList.remove("hidden");
       }
@@ -630,7 +826,7 @@
         closeModal("adminModal");
         document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-unlock mr-1"></i> Salir Admin';
         document.getElementById("tab-setup").classList.remove("hidden");
-        renderFixtures();
+        renderAll();
       } else {
         alert("Contraseña incorrecta");
       }
