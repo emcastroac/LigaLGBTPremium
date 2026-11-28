@@ -72,6 +72,9 @@
       <button onclick="switchTab('payments')" id="tab-payments" class="tab-btn hidden whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-emerald-600 text-white">
         <i class="fa-solid fa-money-bill-wave mr-1.5"></i> Pagos
       </button>
+      <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
+        <i class="fa-solid fa-book-open mr-1.5"></i> Reglamento
+      </button>
       <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn hidden whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-rose-600 text-white">
         <i class="fa-solid fa-gears mr-1.5"></i> Generar Torneo
       </button>
@@ -336,7 +339,60 @@
       </div>
     </div>
   </div>
+<!-- SECCIÓN REGLAMENTO OFICIAL Y PROTOCOLO DE BUFÉ -->
+    <section id="view-rules" class="hidden space-y-5 max-w-4xl mx-auto">
+      <div class="bg-slate-900 p-5 rounded-xl border border-fuchsia-500/30 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="font-bold text-lg text-fuchsia-400"><i class="fa-solid fa-scale-balanced mr-2"></i>Reglamento Oficial y Protocolo de Bufé</h2>
+          <p class="text-xs text-slate-400">Basado en reglas FIVB · Adaptado para Liga de Voleibol Pride</p>
+        </div>
+        <button onclick="shareWhatsApp('rules')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Compartir Reglamento
+        </button>
+      </div>
 
+      <!-- Reglas FIVB del Torneo -->
+      <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-3 text-sm">
+        <h3 class="font-bold text-cyan-400 text-base"><i class="fa-solid fa-volleyball mr-2"></i>1. Formato de Competencia (Base FIVB)</h3>
+        <ul class="space-y-2 text-slate-300 text-xs sm:text-sm list-disc pl-5">
+          <li><strong>Partidos a 2 de 3 sets:</strong> Sets 1 y 2 a 25 puntos (diferencia de 2); 3er set decisivo a 15 puntos (cambio de cancha al punto 8).</li>
+          <li><strong>Puntuación FIVB:</strong> Ganar 2-0 otorga <strong>3 pts</strong>; ganar 2-1 otorga <strong>2 pts</strong> (perdedor <strong>1 pt</strong>); derrota 0-2 otorga <strong>0 pts</strong>.</li>
+          <li><strong>Desempate:</strong> 1. Puntos (PTS) &rarr; 2. Partidos Ganados (PG) &rarr; 3. Cociente de Sets &rarr; 4. Cociente de Puntos.</li>
+          <li><strong>Liguilla Top 6:</strong> 1° y 2° pasan directo a Semifinales; 3° vs 6° y 4° vs 5° juegan Repechaje el mismo día.</li>
+          <li><strong>Tolerancia:</strong> 10 minutos únicamente en el primer partido de la jornada; mínimo 6 jugadores en cancha.</li>
+        </ul>
+      </div>
+
+      <!-- Protocolo de Bufé -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 p-5 rounded-xl border border-emerald-500/40 space-y-3">
+          <h3 class="font-bold text-emerald-400 text-base flex items-center gap-2">
+            <i class="fa-solid fa-circle-check"></i> Lo que SÍ está permitido (El Bufé)
+          </h3>
+          <p class="text-xs text-slate-400">Mientras sea folklore deportivo y entretenimiento, se tolera ampliamente:</p>
+          <ul class="space-y-2.5 text-xs text-slate-200">
+            <li><strong class="text-emerald-300">• Celebraciones histriónicas:</strong> Festejar mirando a la rival, frases cómicas, poses de modelaje, pasos de baile o ademanes exagerados.</li>
+            <li><strong class="text-emerald-300">• Guerra psicológica verbal:</strong> Comentarios sarcásticos sobre el juego (<em>"¡No llega!"</em>, <em>"¡Pongan a otra!"</em>, <em>"¡Esa bola era tuya!"</em>) en plano chacotero.</li>
+            <li><strong class="text-emerald-300">• Interacción con público y cabina:</strong> Responder a los narradores o prender a las porras entre punto y punto.</li>
+            <li><strong class="text-emerald-300">• Desconcentración al saque:</strong> Gestos y porras coordinadas desde banca o cancha sin invadir la zona técnica rival.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-xl border border-rose-500/40 space-y-3">
+          <h3 class="font-bold text-rose-400 text-base flex items-center gap-2">
+            <i class="fa-solid fa-ban"></i> Lo que NO está permitido (Líneas Rojas)
+          </h3>
+          <p class="text-xs text-slate-400">Se sanciona con escala FIVB (Advertencia &rarr; Amarilla &rarr; Roja / Punto en contra):</p>
+          <ul class="space-y-2.5 text-xs text-slate-200">
+            <li><strong class="text-rose-300">• Contacto físico o agresión:</strong> Empujar, encarar pecho con pecho o lanzar golpes bajo la malla (expulsión inmediata).</li>
+            <li><strong class="text-rose-300">• Invasión o toque de red:</strong> Cruzar la línea central con balón en juego o tocar la red deliberadamente al festejar (falta técnica).</li>
+            <li><strong class="text-rose-300">• Insultos lesivos reales:</strong> Agresiones verbales con dolo fuera de la burla cómplice (<em>reading</em>) que busquen provocar riña.</li>
+            <li><strong class="text-rose-300">• Retraso excesivo del juego:</strong> Impedir el saque tras el silbato preventivo (penalización por demora de juego).</li>
+            <li><strong class="text-rose-300">• Faltas de respeto al árbitro:</strong> Encarar o desafiar al juez corta la tolerancia de inmediato.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   <!-- MODAL LOGIN ADMIN -->
   <div id="adminModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-sm w-full p-6 space-y-4">
@@ -1455,6 +1511,12 @@
         else mvps.forEach(([player, count], idx) => {
           text += `${idx + 1}. *${player}* — ${count} MVP\n`;
         });
+        } else if (type === "rules") {
+        text = `🏳️‍🌈🏐 *REGLAMENTO LIGA DE VOLEIBOL PRIDE* 🏐🏳️‍🌈\n\n` +
+               `📋 *FORMATO:* 2 de 3 sets (25-25-15) | Puntuación FIVB (2-0 = 3 pts, 2-1 = 2/1 pts) | Clasifican Top 6.\n\n` +
+               `✅ *BUFÉ PERMITIDO:* Celebraciones histriónicas, poses, baile, guerra psicológica deportiva, interacción con cabina/porras y presión al saque.\n\n` +
+               `🚫 *LÍNEAS ROJAS (Tarjeta Amarilla/Roja FIVB):* Cero contacto físico, cero invasión/toque de red al festejar, cero insultos con dolo, cero demora excesiva y respeto total al árbitro.`;
+      }
       }
       window.open(`https://wa.me/?text=${encodeURIComponent(text.trim())}`, "_blank");
     }
@@ -1559,7 +1621,7 @@
     // NAVEGACIÓN Y ADMIN
     // ==========================================
     function switchTab(tabName) {
-      ["standings", "fixtures", "playoffs", "teams", "stats", "payments", "setup"].forEach(t => {
+      ["standings", "fixtures", "playoffs", "teams", "stats", "payments", "setup","Rules"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
