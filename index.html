@@ -3,29 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Liga de Voleibol - Sistema FIVB 2 de 3</title>
+  <title>Liga de Voleibol Pride - Sistema FIVB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .pride-bar {
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 20%, #eab308 40%, #22c55e 60%, #3b82f6 80%, #a855f7 100%);
+    }
+    .pride-btn {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%);
+    }
+    .pride-btn:hover {
+      filter: brightness(1.1);
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Franja superior Pride -->
+  <div class="h-1.5 w-full pride-bar"></div>
 
   <!-- Navbar -->
-  <nav class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40">
+  <nav class="bg-slate-900/95 backdrop-blur border-b border-fuchsia-500/20 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold">
+        <div class="pride-btn text-white p-2.5 rounded-xl shadow-lg shadow-fuchsia-500/20">
           <i class="fa-solid fa-volleyball text-xl"></i>
         </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight">Liga de Voleibol</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
+              Liga de Voleibol Pride
+            </h1>
+          </div>
           <p class="text-xs text-slate-400">FIVB · 2 de 3 Sets · 8 Equipos</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="loadData()" class="p-2 text-slate-300 hover:text-white bg-slate-700/50 rounded-lg" title="Actualizar datos">
+        <button onclick="loadData()" class="p-2 text-slate-300 hover:text-white bg-slate-800 border border-slate-700 rounded-lg" title="Actualizar datos">
           <i class="fa-solid fa-rotate" id="syncIcon"></i>
         </button>
-        <button onclick="toggleAdminModal()" id="adminBtn" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-lg text-sm transition">
+        <button onclick="toggleAdminModal()" id="adminBtn" class="px-3.5 py-2 pride-btn text-white font-semibold rounded-lg text-sm transition shadow-md">
           <i class="fa-solid fa-lock mr-1"></i> Admin
         </button>
       </div>
@@ -34,21 +52,24 @@
 
   <!-- Tabs de Navegación -->
   <div class="max-w-6xl mx-auto px-4 pt-5">
-    <div class="flex gap-2 border-b border-slate-700 pb-3 overflow-x-auto">
-      <button onclick="switchTab('standings')" id="tab-standings" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-amber-500 text-slate-900">
+    <div class="flex gap-2 border-b border-slate-800 pb-3 overflow-x-auto">
+      <button onclick="switchTab('standings')" id="tab-standings" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm pride-btn text-white">
         <i class="fa-solid fa-trophy mr-1.5"></i> Tabla
       </button>
-      <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
         <i class="fa-solid fa-calendar-days mr-1.5"></i> Rol de Juegos
       </button>
-      <button onclick="switchTab('playoffs')" id="tab-playoffs" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
-        <i class="fa-solid fa-medal mr-1.5"></i> Fase Final
+      <button onclick="switchTab('playoffs')" id="tab-playoffs" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
+        <i class="fa-solid fa-crown mr-1.5"></i> Liguilla (Top 6)
       </button>
-      <button onclick="switchTab('teams')" id="tab-teams" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('teams')" id="tab-teams" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
         <i class="fa-solid fa-shield-halved mr-1.5"></i> Equipos
       </button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
-        <i class="fa-solid fa-chart-simple mr-1.5"></i> Estadísticas
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-slate-900 text-slate-300 hover:bg-slate-800">
+        <i class="fa-solid fa-star mr-1.5"></i> Estadísticas y MVP
+      </button>
+      <button onclick="switchTab('payments')" id="tab-payments" class="tab-btn hidden whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-emerald-600 text-white">
+        <i class="fa-solid fa-money-bill-wave mr-1.5"></i> Pagos
       </button>
       <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn hidden whitespace-nowrap px-3.5 py-2 rounded-lg font-medium text-sm bg-rose-600 text-white">
         <i class="fa-solid fa-gears mr-1.5"></i> Generar Torneo
@@ -61,23 +82,26 @@
 
     <!-- SECCIÓN 1: TABLA GENERAL FIVB -->
     <section id="view-standings" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <span class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> Los 4 primeros clasifican a Semifinales</span>
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="flex flex-wrap gap-3 text-xs">
+          <span class="text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] mr-1"></i> 1°–2°: Semifinal Directa</span>
+          <span class="text-fuchsia-400 font-medium"><i class="fa-solid fa-circle text-[8px] mr-1"></i> 3°–6°: Repechaje</span>
+        </div>
         <button onclick="shareWhatsApp('standings')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
           <i class="fa-brands fa-whatsapp text-sm"></i> Compartir Tabla
         </button>
       </div>
-      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+      <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-xl">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-950/60 text-slate-300 text-xs uppercase border-b border-slate-700">
+            <thead class="bg-slate-950 text-slate-300 text-xs uppercase border-b border-slate-800">
               <tr>
                 <th class="px-3 py-3.5 text-center">#</th>
                 <th class="px-4 py-3.5">Equipo</th>
                 <th class="px-3 py-3.5 text-center">PJ</th>
                 <th class="px-3 py-3.5 text-center text-emerald-400">PG</th>
                 <th class="px-3 py-3.5 text-center text-rose-400">PP</th>
-                <th class="px-3 py-3.5 text-center font-bold text-amber-400">PTS</th>
+                <th class="px-3 py-3.5 text-center font-bold text-fuchsia-400">PTS</th>
                 <th class="px-3 py-3.5 text-center">SF</th>
                 <th class="px-3 py-3.5 text-center">SC</th>
                 <th class="px-3 py-3.5 text-center">Coc. Sets</th>
@@ -86,12 +110,12 @@
                 <th class="px-3 py-3.5 text-center">Coc. Pts</th>
               </tr>
             </thead>
-            <tbody id="standingsBody" class="divide-y divide-slate-700/70"></tbody>
+            <tbody id="standingsBody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
-      <div class="text-xs text-slate-400 flex flex-wrap gap-4 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
-        <span><strong class="text-slate-200">Puntuación FIVB (2 de 3):</strong> Victoria 2-0 = 3 pts | Victoria 2-1 = 2 pts | Derrota 1-2 = 1 pt | Derrota 0-2 = 0 pts.</span>
+      <div class="text-xs text-slate-400 flex flex-wrap gap-4 bg-slate-900/70 p-3 rounded-lg border border-slate-800">
+        <span><strong class="text-slate-200">Puntuación FIVB (2 de 3):</strong> 2-0 = 3 pts | 2-1 = 2 pts | 1-2 = 1 pt | 0-2 = 0 pts.</span>
         <span><strong class="text-slate-200">Desempate:</strong> 1. PTS &rarr; 2. PG &rarr; 3. Cociente Sets &rarr; 4. Cociente Puntos.</span>
       </div>
     </section>
@@ -107,19 +131,19 @@
       <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- SECCIÓN 3: FASE FINAL (SEMIFINALES Y FINAL EN 1 DÍA) -->
+    <!-- SECCIÓN 3: LIGUILLA TOP 6 EN UN DÍA -->
     <section id="view-playoffs" class="hidden space-y-5">
-      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3">
+      <div class="bg-slate-900 p-4 rounded-xl border border-fuchsia-500/30 flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="font-bold text-amber-400 text-base"><i class="fa-solid fa-crown mr-1.5"></i>Liguilla en un Día (Top 4)</h2>
-          <p class="text-xs text-slate-400">Semifinales (1° vs 4° y 2° vs 3°), 3er Lugar y Gran Final.</p>
+          <h2 class="font-bold text-fuchsia-400 text-base"><i class="fa-solid fa-crown mr-1.5"></i>Liguilla en un Día (Top 6)</h2>
+          <p class="text-xs text-slate-400">Repechaje (3° vs 6° y 4° vs 5°) &rarr; Semifinales (1° y 2° esperan) &rarr; 3er Lugar y Gran Final.</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="shareWhatsApp('playoffs')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5">
             <i class="fa-brands fa-whatsapp text-sm"></i> Compartir Liguilla
           </button>
-          <button id="genPlayoffsBtn" onclick="generatePlayoffsFromTop4()" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-lg text-xs">
-            <i class="fa-solid fa-bolt mr-1"></i> Generar Cruces del Top 4
+          <button id="genPlayoffsBtn" onclick="generatePlayoffsFromTop6()" class="hidden px-3 py-1.5 pride-btn text-white font-bold rounded-lg text-xs shadow">
+            <i class="fa-solid fa-bolt mr-1"></i> Generar Cruces Top 6
           </button>
         </div>
       </div>
@@ -132,24 +156,34 @@
       <div class="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 class="text-lg font-bold text-white">Equipos y Escudos</h2>
-          <p class="text-xs text-slate-400" id="teamsSubtitle">Toca cualquier equipo para ver su ficha completa de estadísticas.</p>
+          <p class="text-xs text-slate-400" id="teamsSubtitle">Toca cualquier equipo para ver su ficha completa de estadísticas y MVPs.</p>
         </div>
-        <button id="saveTeamsBtn" onclick="saveTeamsChanges()" class="hidden px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-lg text-sm transition">
+        <button id="saveTeamsBtn" onclick="saveTeamsChanges()" class="hidden px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm transition">
           <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Equipos y Escudos
         </button>
       </div>
       <div id="teamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- SECCIÓN 5: ESTADÍSTICAS GENERALES -->
+    <!-- SECCIÓN 5: ESTADÍSTICAS GENERALES Y RANKING MVP -->
     <section id="view-stats" class="hidden space-y-6">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
+      
+      <!-- Tabla de Líderes MVP -->
+      <div class="bg-slate-900 p-5 rounded-xl border border-amber-500/30">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-amber-400"><i class="fa-solid fa-award mr-2"></i>Ranking de Jugadores MVP</h3>
+          <span class="text-xs text-slate-400">Nombrados partido a partido</span>
+        </div>
+        <div id="mvpRankingList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-          <h3 class="font-bold text-amber-400 mb-3"><i class="fa-solid fa-fire mr-2"></i>Desglose de Resultados (2 de 3)</h3>
+        <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-fuchsia-400 mb-3"><i class="fa-solid fa-fire mr-2"></i>Desglose de Resultados (2 de 3)</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
-              <thead class="text-slate-400 border-b border-slate-700">
+              <thead class="text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="py-2">Equipo</th>
                   <th class="py-2 text-center">2-0</th>
@@ -158,59 +192,97 @@
                   <th class="py-2 text-center">0-2</th>
                 </tr>
               </thead>
-              <tbody id="breakdownBody" class="divide-y divide-slate-700/50"></tbody>
+              <tbody id="breakdownBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
-        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-          <h3 class="font-bold text-amber-400"><i class="fa-solid fa-ranking-star mr-2"></i>Líderes del Torneo</h3>
+        <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
+          <h3 class="font-bold text-cyan-400"><i class="fa-solid fa-ranking-star mr-2"></i>Líderes por Equipo</h3>
           <div id="leadersList" class="space-y-3 text-sm"></div>
         </div>
       </div>
 
       <!-- Tabla de Equidad de Horarios -->
-      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-        <h3 class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-clock mr-2"></i>Distribución de Horarios por Equipo</h3>
+      <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
+        <h3 class="font-bold text-purple-400 mb-1"><i class="fa-solid fa-clock mr-2"></i>Distribución de Horarios por Equipo</h3>
         <p class="text-xs text-slate-400 mb-3">Partidos programados por turno a lo largo de las 7 jornadas.</p>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
-            <thead id="scheduleMatrixHead" class="text-slate-400 border-b border-slate-700"></thead>
-            <tbody id="scheduleMatrixBody" class="divide-y divide-slate-700/50"></tbody>
+            <thead id="scheduleMatrixHead" class="text-slate-400 border-b border-slate-800"></thead>
+            <tbody id="scheduleMatrixBody" class="divide-y divide-slate-800/70"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 6: CONFIGURACIÓN INICIAL (SOLO ADMIN) -->
-    <section id="view-setup" class="hidden max-w-2xl mx-auto bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-5">
+    <!-- SECCIÓN 6: CONTROL DE PAGOS (SOLO ADMIN) -->
+    <section id="view-payments" class="hidden space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
+        <div>
+          <h2 class="font-bold text-emerald-400 text-base"><i class="fa-solid fa-cash-register mr-1.5"></i>Control de Inscripción y Arbitrajes</h2>
+          <p class="text-xs text-slate-400">Toca cada celda para alternar entre <span class="text-emerald-400 font-semibold">Pagado</span>, <span class="text-amber-400 font-semibold">Parcial</span> y <span class="text-rose-400 font-semibold">Pendiente</span>.</p>
+        </div>
+        <button onclick="savePaymentsChanges()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Pagos
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="paymentSummaryCards"></div>
+
+      <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-950 text-slate-300 uppercase border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-3">Equipo</th>
+                <th class="px-2 py-3 text-center">Inscripción</th>
+                <th class="px-2 py-3 text-center">J1</th>
+                <th class="px-2 py-3 text-center">J2</th>
+                <th class="px-2 py-3 text-center">J3</th>
+                <th class="px-2 py-3 text-center">J4</th>
+                <th class="px-2 py-3 text-center">J5</th>
+                <th class="px-2 py-3 text-center">J6</th>
+                <th class="px-2 py-3 text-center">J7</th>
+                <th class="px-2 py-3 text-center">Liguilla</th>
+                <th class="px-3 py-3">Notas / Adeudo</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: CONFIGURACIÓN INICIAL (SOLO ADMIN) -->
+    <section id="view-setup" class="hidden max-w-2xl mx-auto bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-5">
       <div>
-        <h2 class="text-xl font-bold text-amber-400">Generar Torneo (8 Equipos · 7 Jornadas)</h2>
+        <h2 class="text-xl font-bold text-fuchsia-400">Generar Torneo (8 Equipos · 7 Jornadas)</h2>
         <p class="text-sm text-slate-400 mt-1">Inicia el 27 de febrero con rotación automática de horarios cada 8 días.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="teamInputs"></div>
       
-      <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-700 space-y-3">
-        <label class="block text-xs font-semibold text-amber-400 uppercase">Los 4 Horarios de la Jornada</label>
+      <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-3">
+        <label class="block text-xs font-semibold text-fuchsia-400 uppercase">Los 4 Horarios de la Jornada</label>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <input type="time" id="slot_1" value="09:00" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
-          <input type="time" id="slot_2" value="10:15" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
-          <input type="time" id="slot_3" value="11:30" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
-          <input type="time" id="slot_4" value="12:45" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_1" value="09:00" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_2" value="10:15" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_3" value="11:30" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-center" />
+          <input type="time" id="slot_4" value="12:45" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-center" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Fecha Jornada 1 (27 de Febrero)</label>
-          <input type="date" id="startDate" value="2027-02-27" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input type="date" id="startDate" value="2027-02-27" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Intervalo entre jornadas (días)</label>
-          <input type="number" id="dayInterval" value="8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input type="number" id="dayInterval" value="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
       </div>
 
-      <button onclick="generateTournament()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-lg transition">
+      <button onclick="generateTournament()" class="w-full py-3 pride-btn text-white font-bold rounded-lg transition shadow-lg">
         <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Guardar
       </button>
     </section>
@@ -219,63 +291,63 @@
 
   <!-- MODAL FICHA DE ESTADÍSTICAS INDIVIDUALES DEL EQUIPO -->
   <div id="teamStatsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-5 my-auto">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+    <div class="bg-slate-900 border border-fuchsia-500/30 rounded-xl max-w-lg w-full p-6 space-y-5 my-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3" id="teamModalHeader"></div>
         <button onclick="closeModal('teamStatsModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="teamModalKPIs" class="grid grid-cols-3 gap-2 text-center"></div>
-      <div id="teamModalExtra" class="bg-slate-900/70 p-3.5 rounded-lg border border-slate-700 text-xs space-y-2"></div>
+      <div id="teamModalExtra" class="bg-slate-950 p-3.5 rounded-lg border border-slate-800 text-xs space-y-2"></div>
       <div>
-        <h4 class="text-xs font-bold text-amber-400 uppercase mb-2">Historial de Partidos</h4>
+        <h4 class="text-xs font-bold text-fuchsia-400 uppercase mb-2">Historial de Partidos</h4>
         <div id="teamModalMatches" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
       </div>
     </div>
   </div>
 
   <!-- MODAL LOGIN ADMIN -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-sm w-full p-6 space-y-4">
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-sm w-full p-6 space-y-4">
       <h3 class="font-bold text-lg">Acceso Administrador</h3>
-      <input type="password" id="adminPassInput" placeholder="Contraseña" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input type="password" id="adminPassInput" placeholder="Contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
       <div class="flex justify-end gap-2">
-        <button onclick="closeModal('adminModal')" class="px-4 py-2 bg-slate-700 rounded-lg text-sm">Cancelar</button>
-        <button onclick="loginAdmin()" class="px-4 py-2 bg-amber-500 text-slate-900 font-semibold rounded-lg text-sm">Entrar</button>
+        <button onclick="closeModal('adminModal')" class="px-4 py-2 bg-slate-800 rounded-lg text-sm">Cancelar</button>
+        <button onclick="loginAdmin()" class="px-4 py-2 pride-btn text-white font-semibold rounded-lg text-sm">Entrar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CAPTURA DE MARCADOR (2 DE 3 SETS) -->
-  <div id="matchModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
-        <h3 class="font-bold text-base text-amber-400" id="modalMatchTitle">Capturar Resultado</h3>
+  <!-- MODAL CAPTURA DE MARCADOR + MVP (2 DE 3 SETS) -->
+  <div id="matchModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-fuchsia-500/30 rounded-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-fuchsia-400" id="modalMatchTitle">Capturar Resultado</h3>
         <button onclick="closeModal('matchModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div>
           <label class="text-slate-400 block mb-1">Fecha</label>
-          <input type="date" id="editFecha" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5" />
+          <input type="date" id="editFecha" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
         </div>
         <div>
           <label class="text-slate-400 block mb-1">Hora</label>
-          <input type="time" id="editHora" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5" />
+          <input type="time" id="editHora" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
         </div>
       </div>
 
       <div id="playoffTeamsEditor" class="hidden grid grid-cols-2 gap-3 text-xs">
         <div>
           <label class="text-slate-400 block mb-1">Equipo Local</label>
-          <select id="editPlayoffLocal" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5"></select>
+          <select id="editPlayoffLocal" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5"></select>
         </div>
         <div>
           <label class="text-slate-400 block mb-1">Equipo Visitante</label>
-          <select id="editPlayoffVisita" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5"></select>
+          <select id="editPlayoffVisita" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5"></select>
         </div>
       </div>
 
-      <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700 space-y-2">
+      <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-2">
         <div class="grid grid-cols-3 text-xs font-semibold text-slate-400 text-center pb-1">
           <span>Set</span>
           <span id="lblLocal" class="text-slate-200 truncate">Local</span>
@@ -284,14 +356,22 @@
         <div id="setsInputsContainer" class="space-y-2"></div>
       </div>
 
-      <div class="flex items-center justify-between bg-slate-900 px-4 py-2.5 rounded-lg border border-slate-700">
+      <!-- Captura de MVP del Partido -->
+      <div class="bg-slate-950 p-3 rounded-lg border border-amber-500/30 space-y-1.5">
+        <label class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-award"></i> Jugador/a MVP del Partido (Opcional)
+        </label>
+        <input type="text" id="editMvpName" placeholder="Ej. Alex Ramírez (Valkirias)" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-lg border border-slate-800">
         <span class="text-xs text-slate-400">Marcador Global (Sets):</span>
-        <span class="font-bold text-lg text-amber-400" id="liveSetsPreview">0 - 0</span>
+        <span class="font-bold text-lg text-fuchsia-400" id="liveSetsPreview">0 - 0</span>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('matchModal')" class="px-4 py-2 bg-slate-700 rounded-lg text-sm">Cancelar</button>
-        <button onclick="saveMatchResult()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-lg text-sm">
+        <button onclick="closeModal('matchModal')" class="px-4 py-2 bg-slate-800 rounded-lg text-sm">Cancelar</button>
+        <button onclick="saveMatchResult()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-sm">
           Guardar Partido
         </button>
       </div>
@@ -308,15 +388,15 @@
     let isAdmin = false;
     let currentJornada = "ALL";
     let editingMatchId = null;
-    let editingContext = "regular"; // "regular" | "playoff"
-    let state = { teams: [], matches: [], playoffs: [] };
+    let editingContext = "regular";
+    let state = { teams: [], matches: [], playoffs: [], payments: [] };
 
     const teamInputsDiv = document.getElementById("teamInputs");
     for (let i = 1; i <= 8; i++) {
       teamInputsDiv.innerHTML += `
         <div>
           <label class="text-xs text-slate-400">Equipo ${i}</label>
-          <input type="text" id="t_in_${i}" value="Equipo ${i}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mt-0.5" />
+          <input type="text" id="t_in_${i}" value="Equipo ${i}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm mt-0.5" />
         </div>`;
     }
 
@@ -324,13 +404,13 @@
     // RENDER DE ESCUDO PERSONALIZADO
     // ==========================================
     function getTeamBadgeHTML(teamName, sizeClass = "w-7 h-7 text-xs") {
-      const team = state.teams.find(t => t.name === teamName) || { name: teamName, color: "#f59e0b", logo: "" };
+      const team = state.teams.find(t => t.name === teamName) || { name: teamName, color: "#a855f7", logo: "" };
       if (team.logo && team.logo.trim().startsWith("http")) {
         return `<img src="${team.logo.trim()}" alt="${team.name}" class="${sizeClass} rounded-full object-cover border border-slate-600 bg-slate-900 shrink-0" onerror="this.style.display='none'" />`;
       }
       const initials = (team.name || "EQ").substring(0, 2).toUpperCase();
-      const bg = team.color || "#f59e0b";
-      return `<span style="background-color:${bg}" class="${sizeClass} rounded-full inline-flex items-center justify-center font-bold text-slate-950 shrink-0 shadow-sm">${initials}</span>`;
+      const bg = team.color || "#a855f7";
+      return `<span style="background-color:${bg}" class="${sizeClass} rounded-full inline-flex items-center justify-center font-bold text-white shrink-0 shadow-sm">${initials}</span>`;
     }
 
     // ==========================================
@@ -348,6 +428,7 @@
             state.teams = data.teams;
             state.matches = data.matches || [];
             state.playoffs = data.playoffs || [];
+            state.payments = (data.payments && data.payments.length > 0) ? data.payments : buildDefaultPayments(state.teams);
           } else {
             loadDemoData();
           }
@@ -356,7 +437,7 @@
           loadDemoData();
         }
       } else {
-        const saved = localStorage.getItem("voley_league_v3");
+        const saved = localStorage.getItem("voley_pride_v4");
         if (saved) state = JSON.parse(saved);
         else loadDemoData();
       }
@@ -366,21 +447,33 @@
       renderAll();
     }
 
+    function buildDefaultPayments(teams) {
+      return teams.map(t => ({
+        teamId: t.id,
+        teamName: t.name,
+        inscripcion: "Pendiente",
+        j1: "Pendiente", j2: "Pendiente", j3: "Pendiente", j4: "Pendiente",
+        j5: "Pendiente", j6: "Pendiente", j7: "Pendiente", liguilla: "Pendiente",
+        notas: ""
+      }));
+    }
+
     function loadDemoData() {
       const demo = [
-        { name: "Valkirias", color: "#f59e0b" },
+        { name: "Valkirias", color: "#ec4899" },
         { name: "Némesis", color: "#ef4444" },
+        { name: "Fénix Pride", color: "#f97316" },
+        { name: "Solares", color: "#eab308" },
+        { name: "Esmeralda", color: "#22c55e" },
         { name: "Titanes", color: "#3b82f6" },
-        { name: "Fénix", color: "#f97316" },
-        { name: "Halcones", color: "#10b981" },
-        { name: "Espartanos", color: "#8b5cf6" },
-        { name: "Dragones", color: "#ec4899" },
-        { name: "Águilas", color: "#06b6d4" }
+        { name: "Amatista", color: "#a855f7" },
+        { name: "Arcoíris", color: "#06b6d4" }
       ];
       state.teams = demo.map((d, idx) => ({ id: idx + 1, name: d.name, captain: "", color: d.color, logo: "" }));
       state.matches = buildBalancedRoundRobin(demo.map(d => d.name), "2027-02-27", 8, ["09:00", "10:15", "11:30", "12:45"]);
       state.playoffs = [];
-      localStorage.setItem("voley_league_v3", JSON.stringify(state));
+      state.payments = buildDefaultPayments(state.teams);
+      localStorage.setItem("voley_pride_v4", JSON.stringify(state));
     }
 
     function syncSetupInputs() {
@@ -433,7 +526,8 @@
             visitante: p.visitante,
             setsLocal: 0, setsVisita: 0,
             s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "",
-            estado: "Pendiente"
+            estado: "Pendiente",
+            mvp: ""
           });
         });
 
@@ -453,7 +547,7 @@
         teamObjs.push({
           id: i, name: val,
           captain: existing.captain || "",
-          color: existing.color || "#f59e0b",
+          color: existing.color || "#a855f7",
           logo: existing.logo || ""
         });
       }
@@ -469,15 +563,16 @@
       state.teams = teamObjs;
       state.matches = buildBalancedRoundRobin(names, startDate, interval, timeSlots);
       state.playoffs = [];
+      state.payments = buildDefaultPayments(teamObjs);
       const standings = calculateStandings();
 
       if (API_URL) {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "initLeague", teams: teamObjs, matches: state.matches, standings })
+          body: JSON.stringify({ action: "initLeague", teams: teamObjs, matches: state.matches, payments: state.payments, standings })
         });
       } else {
-        localStorage.setItem("voley_league_v3", JSON.stringify(state));
+        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
       }
 
       alert("¡Torneo generado con éxito!");
@@ -486,24 +581,26 @@
     }
 
     // ==========================================
-    // FASE FINAL (SEMIFINALES, 3ER LUGAR Y FINAL EN 1 DÍA)
+    // LIGUILLA TOP 6 EN UN DÍA (1° Y 2° DIRECTO A SEMIS)
     // ==========================================
-    async function generatePlayoffsFromTop4() {
+    async function generatePlayoffsFromTop6() {
       const standings = calculateStandings();
-      if (standings.length < 4) return;
-      if (state.playoffs.length > 0 && !confirm("¿Regenerar los cruces de Semifinales con el Top 4 actual?")) return;
+      if (standings.length < 6) return;
+      if (state.playoffs.length > 0 && !confirm("¿Regenerar los cruces de Liguilla con el Top 6 actual?")) return;
 
-      // Calcular fecha 8 días después de la Jornada 7
       const lastMatch = state.matches[state.matches.length - 1];
       const d = new Date((lastMatch ? lastMatch.fecha : "2027-04-24") + "T12:00:00");
       d.setDate(d.getDate() + 8);
       const finalDate = d.toISOString().split("T")[0];
 
+      // 1° = standings[0], 2° = standings[1], 3° = standings[2], 4° = standings[3], 5° = standings[4], 6° = standings[5]
       state.playoffs = [
-        { id: 101, fase: "Semifinal 1 (1° vs 4°)", fecha: finalDate, hora: "09:00", local: standings[0].name, visitante: standings[3].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente" },
-        { id: 102, fase: "Semifinal 2 (2° vs 3°)", fecha: finalDate, hora: "10:15", local: standings[1].name, visitante: standings[2].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente" },
-        { id: 103, fase: "Partido por 3er Lugar", fecha: finalDate, hora: "11:45", local: "Perdedor SF1", visitante: "Perdedor SF2", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente" },
-        { id: 104, fase: "Gran Final", fecha: finalDate, hora: "13:00", local: "Ganador SF1", visitante: "Ganador SF2", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente" }
+        { id: 201, fase: "Repechaje A (3° vs 6°)", fecha: finalDate, hora: "09:00", local: standings[2].name, visitante: standings[5].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
+        { id: 202, fase: "Repechaje B (4° vs 5°)", fecha: finalDate, hora: "10:00", local: standings[3].name, visitante: standings[4].name, setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
+        { id: 203, fase: "Semifinal 1 (1° vs Gan. Rep B)", fecha: finalDate, hora: "11:15", local: standings[0].name, visitante: "Ganador Rep B", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
+        { id: 204, fase: "Semifinal 2 (2° vs Gan. Rep A)", fecha: finalDate, hora: "12:15", local: standings[1].name, visitante: "Ganador Rep A", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
+        { id: 205, fase: "Partido por 3er Lugar", fecha: finalDate, hora: "13:30", local: "Perdedor SF1", visitante: "Perdedor SF2", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" },
+        { id: 206, fase: "Gran Final", fecha: finalDate, hora: "14:30", local: "Ganador SF1", visitante: "Ganador SF2", setsLocal: 0, setsVisita: 0, s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", estado: "Pendiente", mvp: "" }
       ];
 
       await persistPlayoffs();
@@ -511,11 +608,19 @@
     }
 
     function autoAdvancePlayoffs() {
-      const sf1 = state.playoffs.find(p => p.id == 101);
-      const sf2 = state.playoffs.find(p => p.id == 102);
-      const third = state.playoffs.find(p => p.id == 103);
-      const finalMatch = state.playoffs.find(p => p.id == 104);
+      const repA = state.playoffs.find(p => p.id == 201); // 3 vs 6
+      const repB = state.playoffs.find(p => p.id == 202); // 4 vs 5
+      const sf1 = state.playoffs.find(p => p.id == 203);  // 1 vs Gan Rep B
+      const sf2 = state.playoffs.find(p => p.id == 204);  // 2 vs Gan Rep A
+      const third = state.playoffs.find(p => p.id == 205);
+      const finalMatch = state.playoffs.find(p => p.id == 206);
 
+      if (repB && repB.estado === "Finalizado" && sf1) {
+        sf1.visitante = repB.setsLocal > repB.setsVisita ? repB.local : repB.visitante;
+      }
+      if (repA && repA.estado === "Finalizado" && sf2) {
+        sf2.visitante = repA.setsLocal > repA.setsVisita ? repA.local : repA.visitante;
+      }
       if (sf1 && sf1.estado === "Finalizado" && third && finalMatch) {
         const w1 = sf1.setsLocal > sf1.setsVisita ? sf1.local : sf1.visitante;
         const l1 = sf1.setsLocal > sf1.setsVisita ? sf1.visitante : sf1.local;
@@ -537,7 +642,7 @@
           body: JSON.stringify({ action: "savePlayoffs", playoffs: state.playoffs })
         });
       } else {
-        localStorage.setItem("voley_league_v3", JSON.stringify(state));
+        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
       }
     }
 
@@ -567,6 +672,9 @@
         if (renameMap[p.local]) p.local = renameMap[p.local];
         if (renameMap[p.visitante]) p.visitante = renameMap[p.visitante];
       });
+      state.payments.forEach((pay, idx) => {
+        pay.teamName = newTeams[idx].name;
+      });
 
       state.teams = newTeams;
       const standings = calculateStandings();
@@ -574,15 +682,100 @@
       if (API_URL) {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "saveTeams", teams: newTeams, matches: state.matches, standings })
+          body: JSON.stringify({ action: "saveTeams", teams: newTeams, matches: state.matches, payments: state.payments, standings })
         });
       } else {
-        localStorage.setItem("voley_league_v3", JSON.stringify(state));
+        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
       }
 
       syncSetupInputs();
       renderAll();
       alert("Equipos y escudos actualizados.");
+    }
+
+    // ==========================================
+    // CONTROL DE PAGOS
+    // ==========================================
+    function cyclePaymentStatus(teamIdx, field) {
+      const order = ["Pendiente", "Parcial", "Pagado"];
+      const current = state.payments[teamIdx][field] || "Pendiente";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      state.payments[teamIdx][field] = next;
+      renderPayments();
+    }
+
+    function updatePaymentNote(teamIdx, val) {
+      state.payments[teamIdx].notas = val;
+    }
+
+    async function savePaymentsChanges() {
+      if (API_URL) {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "savePayments", payments: state.payments })
+        });
+      } else {
+        localStorage.setItem("voley_pride_v4", JSON.stringify(state));
+      }
+      alert("Registro de pagos guardado.");
+    }
+
+    function renderPayments() {
+      if (!state.payments || state.payments.length === 0) {
+        state.payments = buildDefaultPayments(state.teams);
+      }
+      const fields = ["inscripcion", "j1", "j2", "j3", "j4", "j5", "j6", "j7", "liguilla"];
+      let paidCount = 0, partialCount = 0, pendingCount = 0;
+
+      state.payments.forEach(p => {
+        fields.forEach(f => {
+          if (p[f] === "Pagado") paidCount++;
+          else if (p[f] === "Parcial") partialCount++;
+          else pendingCount++;
+        });
+      });
+
+      document.getElementById("paymentSummaryCards").innerHTML = `
+        <div class="bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
+          <div class="text-xs text-slate-400">Conceptos Pagados</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">${paidCount}</div>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-amber-500/30">
+          <div class="text-xs text-slate-400">Pagos Parciales</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">${partialCount}</div>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-rose-500/30">
+          <div class="text-xs text-slate-400">Conceptos Pendientes</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1">${pendingCount}</div>
+        </div>`;
+
+      const badgeStyle = {
+        "Pagado": "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+        "Parcial": "bg-amber-500/20 text-amber-400 border-amber-500/40",
+        "Pendiente": "bg-rose-500/15 text-rose-400 border-rose-500/30"
+      };
+
+      document.getElementById("paymentsBody").innerHTML = state.payments.map((p, idx) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              ${getTeamBadgeHTML(p.teamName, "w-6 h-6 text-[10px]")}
+              <span>${p.teamName}</span>
+            </div>
+          </td>
+          ${fields.map(f => {
+            const st = p[f] || "Pendiente";
+            return `
+              <td class="px-1.5 py-2.5 text-center">
+                <button onclick="cyclePaymentStatus(${idx}, '${f}')" class="px-2 py-1 rounded border text-[11px] font-semibold transition ${badgeStyle[st]}">
+                  ${st === "Pagado" ? "✓" : (st === "Parcial" ? "½" : "—")}
+                </button>
+              </td>`;
+          }).join("")}
+          <td class="px-3 py-2">
+            <input type="text" value="${p.notas || ''}" onchange="updatePaymentNote(${idx}, this.value)" placeholder="Ej. Debe $200 J2" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 w-36" />
+          </td>
+        </tr>`).join("");
     }
 
     // ==========================================
@@ -619,7 +812,6 @@
         loc.pf += pL; loc.pc += pV;
         vis.pf += pV; vis.pc += pL;
 
-        // Sistema FIVB 2 de 3 sets: 2-0 = 3/0 pts, 2-1 = 2/1 pts
         if (sL > sV) {
           loc.pg++; vis.pp++;
           if (sV === 1) { loc.pts += 2; vis.pts += 1; loc.w21++; vis.l12++; }
@@ -632,15 +824,11 @@
       });
 
       return Object.values(stats).sort((a, b) => {
-        // 1. Puntos en tabla (PTS)
         if (b.pts !== a.pts) return b.pts - a.pts;
-        // 2. Partidos ganados (PG)
         if (b.pg !== a.pg) return b.pg - a.pg;
-        // 3. Cociente de sets
         const setRatioA = a.sc === 0 ? (a.sf > 0 ? 999 : 0) : a.sf / a.sc;
         const setRatioB = b.sc === 0 ? (b.sf > 0 ? 999 : 0) : b.sf / b.sc;
         if (setRatioB !== setRatioA) return setRatioB - setRatioA;
-        // 4. Cociente de puntos
         const ptsRatioA = a.pc === 0 ? (a.pf > 0 ? 999 : 0) : a.pf / a.pc;
         const ptsRatioB = b.pc === 0 ? (b.pf > 0 ? 999 : 0) : b.pf / b.pc;
         return ptsRatioB - ptsRatioA;
@@ -657,6 +845,7 @@
       renderPlayoffs();
       renderTeams(standings);
       renderStats(standings);
+      if (isAdmin) renderPayments();
     }
 
     function renderStandings(standings) {
@@ -664,9 +853,12 @@
       tbody.innerHTML = standings.map((t, i) => {
         const cocSets = t.sc === 0 ? (t.sf > 0 ? "MAX" : "0.00") : (t.sf / t.sc).toFixed(2);
         const cocPts = t.pc === 0 ? (t.pf > 0 ? "MAX" : "0.00") : (t.pf / t.pc).toFixed(3);
-        const badgeColor = i < 4 ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" : "bg-slate-700 text-slate-300 border-slate-600";
+        let badgeColor = "bg-slate-800 text-slate-400 border-slate-700";
+        if (i < 2) badgeColor = "bg-emerald-500/20 text-emerald-400 border-emerald-500/50";
+        else if (i < 6) badgeColor = "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40";
+
         return `
-          <tr onclick="openTeamStatsModal('${t.name}')" class="hover:bg-slate-700/40 transition cursor-pointer">
+          <tr onclick="openTeamStatsModal('${t.name}')" class="hover:bg-slate-800/50 transition cursor-pointer">
             <td class="px-3 py-3 text-center">
               <span class="inline-block w-6 h-6 leading-6 rounded-full text-xs font-bold border ${badgeColor}">${i + 1}</span>
             </td>
@@ -679,7 +871,7 @@
             <td class="px-3 py-3 text-center">${t.pj}</td>
             <td class="px-3 py-3 text-center text-emerald-400 font-medium">${t.pg}</td>
             <td class="px-3 py-3 text-center text-rose-400">${t.pp}</td>
-            <td class="px-3 py-3 text-center font-bold text-amber-400 text-base">${t.pts}</td>
+            <td class="px-3 py-3 text-center font-bold text-fuchsia-400 text-base">${t.pts}</td>
             <td class="px-3 py-3 text-center">${t.sf}</td>
             <td class="px-3 py-3 text-center">${t.sc}</td>
             <td class="px-3 py-3 text-center text-slate-300">${cocSets}</td>
@@ -694,15 +886,13 @@
       const filtersDiv = document.getElementById("jornadaFilters");
       const jornadas = ["ALL", 1, 2, 3, 4, 5, 6, 7];
       filtersDiv.innerHTML = jornadas.map(j => {
-        const active = currentJornada == j ? "bg-amber-500 text-slate-900 font-bold" : "bg-slate-800 text-slate-300 hover:bg-slate-700";
+        const active = currentJornada == j ? "pride-btn text-white font-bold" : "bg-slate-900 text-slate-300 hover:bg-slate-800";
         const label = j === "ALL" ? "Todas" : `J${j}`;
         return `<button onclick="setJornada('${j}')" class="px-3 py-1.5 rounded-lg text-xs transition ${active}">${label}</button>`;
       }).join("");
 
       const filtered = currentJornada === "ALL" ? state.matches : state.matches.filter(m => m.jornada == currentJornada);
-      const grid = document.getElementById("matchesGrid");
-
-      grid.innerHTML = filtered.map(m => renderMatchCardHTML(m, "regular")).join("");
+      document.getElementById("matchesGrid").innerHTML = filtered.map(m => renderMatchCardHTML(m, "regular")).join("");
     }
 
     function renderPlayoffs() {
@@ -713,8 +903,8 @@
       const grid = document.getElementById("playoffsGrid");
       if (!state.playoffs || state.playoffs.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-slate-800/60 border border-dashed border-slate-700 rounded-xl p-8 text-center text-slate-400 text-sm">
-            Aún no se han generado los cruces de Semifinales. Cuando avance el torneo, el administrador puede generarlos desde el botón superior.
+          <div class="col-span-full bg-slate-900/70 border border-dashed border-slate-700 rounded-xl p-8 text-center text-slate-400 text-sm">
+            Aún no se han generado los cruces de Liguilla. Al finalizar la Jornada 7, el administrador puede generarlos desde el botón superior.
           </div>`;
         return;
       }
@@ -729,9 +919,9 @@
       }
       const headerLabel = context === "regular" ? `Jornada ${m.jornada}` : m.fase;
       return `
-        <div class="bg-slate-800 border ${context === 'playoff' ? 'border-amber-500/40' : 'border-slate-700'} rounded-xl p-4 flex flex-col justify-between gap-3">
+        <div class="bg-slate-900 border ${context === 'playoff' ? 'border-fuchsia-500/40' : 'border-slate-800'} rounded-xl p-4 flex flex-col justify-between gap-3 shadow">
           <div class="flex justify-between items-center text-xs text-slate-400">
-            <span class="font-semibold text-amber-400">${headerLabel}</span>
+            <span class="font-semibold text-fuchsia-400">${headerLabel}</span>
             <span><i class="fa-regular fa-calendar mr-1"></i>${m.fecha} · <strong class="text-slate-200">${m.hora} hrs</strong></span>
           </div>
           <div class="flex items-center justify-between gap-2 my-1">
@@ -739,7 +929,7 @@
               <span class="truncate text-right">${m.local}</span>
               ${getTeamBadgeHTML(m.local, "w-7 h-7 text-xs")}
             </div>
-            <div class="px-3 py-1.5 bg-slate-900 rounded-lg border border-slate-700 font-mono font-bold text-base sm:text-lg text-amber-400 shrink-0">
+            <div class="px-3 py-1.5 bg-slate-950 rounded-lg border border-slate-800 font-mono font-bold text-base sm:text-lg text-fuchsia-400 shrink-0">
               ${isDone ? `${m.setsLocal} - ${m.setsVisita}` : 'VS'}
             </div>
             <div class="flex-1 flex items-center justify-start gap-2 font-bold text-sm sm:text-base ${isDone && m.setsVisita > m.setsLocal ? 'text-emerald-400' : 'text-white'}">
@@ -747,11 +937,12 @@
               <span class="truncate text-left">${m.visitante}</span>
             </div>
           </div>
-          <div class="flex justify-between items-center pt-2 border-t border-slate-700/60 text-xs">
+          ${m.mvp ? `<div class="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded flex items-center gap-1.5"><i class="fa-solid fa-award"></i> MVP: <strong>${m.mvp}</strong></div>` : ''}
+          <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
             <span class="text-slate-400">${setsDetail.length ? `Sets: ${setsDetail.join(' | ')}` : 'Pendiente por jugar'}</span>
-            ${isAdmin ? `<button onclick="openEditMatch(${m.id}, '${context}')" class="px-2.5 py-1 bg-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-slate-900 rounded font-medium transition">
+            ${isAdmin ? `<button onclick="openEditMatch(${m.id}, '${context}')" class="px-2.5 py-1 bg-fuchsia-500/20 text-fuchsia-300 hover:bg-fuchsia-500 hover:text-white rounded font-medium transition">
               <i class="fa-solid fa-pen-to-square mr-1"></i>Capturar
-            </button>` : `<span class="px-2 py-0.5 rounded ${isDone ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700 text-slate-400'}">${m.estado}</span>`}
+            </button>` : `<span class="px-2 py-0.5 rounded ${isDone ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${m.estado}</span>`}
           </div>
         </div>`;
     }
@@ -765,28 +956,28 @@
         saveBtn.classList.remove("hidden");
         subtitle.innerText = "Personaliza nombre, color de escudo o pega el enlace directo de una imagen (.png/.jpg).";
         grid.innerHTML = state.teams.map((t, idx) => `
-          <div class="bg-slate-800 border border-amber-500/40 rounded-xl p-4 space-y-2.5">
+          <div class="bg-slate-900 border border-fuchsia-500/40 rounded-xl p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-400">Equipo #${idx + 1}</span>
+              <span class="text-xs font-bold text-fuchsia-400">Equipo #${idx + 1}</span>
               ${getTeamBadgeHTML(t.name, "w-8 h-8 text-xs")}
             </div>
             <div>
               <label class="text-[11px] text-slate-400">Nombre</label>
-              <input type="text" id="edit_team_name_${idx}" value="${t.name}" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm font-semibold text-white mt-0.5" />
+              <input type="text" id="edit_team_name_${idx}" value="${t.name}" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-sm font-semibold text-white mt-0.5" />
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
-                <label class="text-[11px] text-slate-400">Capitán</label>
-                <input type="text" id="edit_team_cap_${idx}" value="${t.captain || ''}" placeholder="Opcional" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 mt-0.5" />
+                <label class="text-[11px] text-slate-400">Capitán/a</label>
+                <input type="text" id="edit_team_cap_${idx}" value="${t.captain || ''}" placeholder="Opcional" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 mt-0.5" />
               </div>
               <div>
                 <label class="text-[11px] text-slate-400">Color</label>
-                <input type="color" id="edit_team_col_${idx}" value="${t.color || '#f59e0b'}" class="w-full h-8 bg-slate-900 border border-slate-700 rounded cursor-pointer mt-0.5" />
+                <input type="color" id="edit_team_col_${idx}" value="${t.color || '#a855f7'}" class="w-full h-8 bg-slate-950 border border-slate-700 rounded cursor-pointer mt-0.5" />
               </div>
             </div>
             <div>
               <label class="text-[11px] text-slate-400">URL del Escudo (Imagen)</label>
-              <input type="url" id="edit_team_logo_${idx}" value="${t.logo || ''}" placeholder="https://...imagen.png" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 mt-0.5" />
+              <input type="url" id="edit_team_logo_${idx}" value="${t.logo || ''}" placeholder="https://...imagen.png" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 mt-0.5" />
             </div>
           </div>`).join("");
       } else {
@@ -796,16 +987,16 @@
           const st = standings.find(s => s.name === t.name) || { pts: 0, pg: 0, pp: 0, sf: 0, sc: 0 };
           const pos = standings.findIndex(s => s.name === t.name) + 1;
           return `
-            <div onclick="openTeamStatsModal('${t.name}')" class="bg-slate-800 hover:bg-slate-800/80 border border-slate-700 hover:border-amber-500/50 rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition">
+            <div onclick="openTeamStatsModal('${t.name}')" class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-fuchsia-500/50 rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition">
               <div class="flex items-center gap-3">
                 ${getTeamBadgeHTML(t.name, "w-12 h-12 text-base")}
                 <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-amber-400">Posición #${pos} · ${st.pts} PTS</span>
+                  <span class="text-[11px] font-bold text-fuchsia-400">Posición #${pos} · ${st.pts} PTS</span>
                   <h3 class="font-bold text-base text-white truncate">${t.name}</h3>
                   ${t.captain ? `<p class="text-xs text-slate-400 truncate">Cap: ${t.captain}</p>` : ''}
                 </div>
               </div>
-              <div class="pt-2 border-t border-slate-700/60 flex justify-between text-xs text-slate-400">
+              <div class="pt-2 border-t border-slate-800 flex justify-between text-xs text-slate-400">
                 <span>Récord: <strong class="text-emerald-400">${st.pg}G</strong> - <strong class="text-rose-400">${st.pp}P</strong></span>
                 <span>Sets: <strong class="text-slate-200">${st.sf}/${st.sc}</strong></span>
               </div>
@@ -823,22 +1014,45 @@
       });
 
       document.getElementById("kpiCards").innerHTML = `
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
           <div class="text-xs text-slate-400">Partidos Jugados</div>
           <div class="text-2xl font-bold text-white mt-1">${played.length} <span class="text-xs font-normal text-slate-500">/ ${state.matches.length}</span></div>
         </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
           <div class="text-xs text-slate-400">Sets Disputados</div>
-          <div class="text-2xl font-bold text-amber-400 mt-1">${totalSets}</div>
+          <div class="text-2xl font-bold text-fuchsia-400 mt-1">${totalSets}</div>
         </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
           <div class="text-xs text-slate-400">Puntos Totales</div>
           <div class="text-2xl font-bold text-emerald-400 mt-1">${totalPts}</div>
         </div>
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
           <div class="text-xs text-slate-400">Promedio Pts / Set</div>
-          <div class="text-2xl font-bold text-sky-400 mt-1">${totalSets ? (totalPts / totalSets).toFixed(1) : '0.0'}</div>
+          <div class="text-2xl font-bold text-cyan-400 mt-1">${totalSets ? (totalPts / totalSets).toFixed(1) : '0.0'}</div>
         </div>`;
+
+      // Ranking de MVPs
+      const mvpCounts = {};
+      [...state.matches, ...(state.playoffs || [])].forEach(m => {
+        if (m.mvp && m.mvp.trim()) {
+          const key = m.mvp.trim();
+          mvpCounts[key] = (mvpCounts[key] || 0) + 1;
+        }
+      });
+      const mvpSorted = Object.entries(mvpCounts).sort((a, b) => b[1] - a[1]);
+      const mvpDiv = document.getElementById("mvpRankingList");
+      if (mvpSorted.length === 0) {
+        mvpDiv.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Aún no se han registrado MVPs. Se agregan al capturar cada marcador.</p>`;
+      } else {
+        mvpDiv.innerHTML = mvpSorted.map(([player, count], idx) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-sm font-semibold text-white truncate">${player}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold shrink-0">${count} MVP</span>
+          </div>`).join("");
+      }
 
       document.getElementById("breakdownBody").innerHTML = standings.map(t => `
         <tr>
@@ -854,17 +1068,17 @@
       const leader = standings[0];
 
       document.getElementById("leadersList").innerHTML = `
-        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+        <div class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800">
           <span class="text-slate-400">Líder General</span>
-          <span class="font-bold text-amber-400">${leader ? `${leader.name} (${leader.pts} pts)` : '-'}</span>
+          <span class="font-bold text-fuchsia-400">${leader ? `${leader.name} (${leader.pts} pts)` : '-'}</span>
         </div>
-        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+        <div class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800">
           <span class="text-slate-400">Mejor Ofensiva</span>
           <span class="font-bold text-emerald-400">${bestAttack && bestAttack.pf > 0 ? `${bestAttack.name} (${bestAttack.pf} pts)` : '-'}</span>
         </div>
-        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+        <div class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800">
           <span class="text-slate-400">Mejor Defensiva</span>
-          <span class="font-bold text-sky-400">${bestDefense ? `${bestDefense.name} (${(bestDefense.pc / bestDefense.pj).toFixed(1)} pts/pj)` : '-'}</span>
+          <span class="font-bold text-cyan-400">${bestDefense ? `${bestDefense.name} (${(bestDefense.pc / bestDefense.pj).toFixed(1)} pts/pj)` : '-'}</span>
         </div>`;
 
       const uniqueHours = [...new Set(state.matches.map(m => m.hora))].sort();
@@ -898,7 +1112,7 @@
         ${getTeamBadgeHTML(teamName, "w-12 h-12 text-lg")}
         <div>
           <h3 class="font-bold text-lg text-white leading-tight">${teamName}</h3>
-          <p class="text-xs text-amber-400">Posición #${pos} · ${teamObj.captain ? `Cap: ${teamObj.captain}` : 'Liga Regular'}</p>
+          <p class="text-xs text-fuchsia-400">Posición #${pos} · ${teamObj.captain ? `Cap: ${teamObj.captain}` : 'Liga Regular'}</p>
         </div>`;
 
       const winPct = st.pj ? Math.round((st.pg / st.pj) * 100) : 0;
@@ -906,15 +1120,15 @@
       const avgPC = st.pj ? (st.pc / st.pj).toFixed(1) : "0.0";
 
       document.getElementById("teamModalKPIs").innerHTML = `
-        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
           <div class="text-[11px] text-slate-400">Puntos / Récord</div>
-          <div class="font-bold text-amber-400 text-base">${st.pts} pts <span class="text-xs text-slate-300">(${st.pg}-${st.pp})</span></div>
+          <div class="font-bold text-fuchsia-400 text-base">${st.pts} pts <span class="text-xs text-slate-300">(${st.pg}-${st.pp})</span></div>
         </div>
-        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
           <div class="text-[11px] text-slate-400">Efectividad</div>
           <div class="font-bold text-emerald-400 text-base">${winPct}%</div>
         </div>
-        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
           <div class="text-[11px] text-slate-400">Sets (F / C)</div>
           <div class="font-bold text-white text-base">${st.sf} - ${st.sc}</div>
         </div>`;
@@ -934,10 +1148,11 @@
         const won = isDone && Number(mySets) > Number(oppSets);
 
         return `
-          <div class="flex items-center justify-between bg-slate-900/90 px-3 py-2 rounded-lg border border-slate-700/70 text-xs">
+          <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 text-xs">
             <div>
-              <span class="text-amber-400 font-semibold">J${m.jornada}</span> · <span class="text-slate-400">${m.fecha} (${m.hora})</span>
+              <span class="text-fuchsia-400 font-semibold">J${m.jornada}</span> · <span class="text-slate-400">${m.fecha} (${m.hora})</span>
               <div class="font-semibold text-white mt-0.5">vs ${rival}</div>
+              ${m.mvp ? `<div class="text-[10px] text-amber-400">MVP: ${m.mvp}</div>` : ''}
             </div>
             <div class="text-right">
               ${isDone
@@ -958,7 +1173,7 @@
       if (type === "fixtures") {
         const filtered = currentJornada === "ALL" ? state.matches : state.matches.filter(m => m.jornada == currentJornada);
         const title = currentJornada === "ALL" ? "ROL GENERAL DE JUEGOS" : `ROL DE JUEGOS - JORNADA ${currentJornada}`;
-        text = `🏐 *LIGA DE VOLEIBOL - ${title}* 🏐\n\n`;
+        text = `🏳️‍🌈🏐 *LIGA DE VOLEIBOL PRIDE - ${title}* 🏐🏳️‍🌈\n\n`;
         filtered.forEach(m => {
           const score = m.estado === "Finalizado" ? `✅ *${m.setsLocal} - ${m.setsVisita}*` : "🆚";
           text += `📅 *J${m.jornada}* | ${m.fecha} · ⏰ *${m.hora} hrs*\n${m.local} ${score} ${m.visitante}\n\n`;
@@ -967,23 +1182,22 @@
         const st = calculateStandings();
         text = `🏆 *TABLA DE POSICIONES (FIVB 2 DE 3)* 🏆\n\n`;
         st.forEach((t, i) => {
-          const star = i < 4 ? "🟢" : "⚪";
-          text += `${star} *${i + 1}. ${t.name}* — *${t.pts} PTS* (${t.pg}G-${t.pp}P | Sets ${t.sf}/${t.sc})\n`;
+          const badge = i < 2 ? "🟢" : (i < 6 ? "🟣" : "⚪");
+          text += `${badge} *${i + 1}. ${t.name}* — *${t.pts} PTS* (${t.pg}G-${t.pp}P | Sets ${t.sf}/${t.sc})\n`;
         });
-        text += `\n🟢 _Zona de Semifinales_`;
+        text += `\n🟢 _Semifinal Directa_ | 🟣 _Repechaje_`;
       } else if (type === "playoffs") {
-        text = `👑 *FASE FINAL - LIGA DE VOLEIBOL* 👑\n\n`;
+        text = `👑 *LIGUILLA TOP 6 - LIGA DE VOLEIBOL PRIDE* 👑\n\n`;
         state.playoffs.forEach(p => {
           const score = p.estado === "Finalizado" ? `✅ *${p.setsLocal} - ${p.setsVisita}*` : "🆚";
           text += `🔥 *${p.fase}* (${p.hora} hrs)\n${p.local} ${score} ${p.visitante}\n\n`;
         });
       }
-      const url = `https://wa.me/?text=${encodeURIComponent(text.trim())}`;
-      window.open(url, "_blank");
+      window.open(`https://wa.me/?text=${encodeURIComponent(text.trim())}`, "_blank");
     }
 
     // ==========================================
-    // CAPTURA DE PARTIDO (3 SETS)
+    // CAPTURA DE PARTIDO + MVP
     // ==========================================
     function openEditMatch(id, context = "regular") {
       editingContext = context;
@@ -997,6 +1211,7 @@
       document.getElementById("lblVisita").innerText = m.visitante;
       document.getElementById("editFecha").value = m.fecha;
       document.getElementById("editHora").value = m.hora;
+      document.getElementById("editMvpName").value = m.mvp || "";
 
       const playoffEditor = document.getElementById("playoffTeamsEditor");
       if (context === "playoff") {
@@ -1014,8 +1229,8 @@
         container.innerHTML += `
           <div class="grid grid-cols-3 gap-2 items-center text-center">
             <span class="text-xs text-slate-400">Set ${s} ${s === 3 ? '(15 pts)' : '(25 pts)'}</span>
-            <input type="number" min="0" id="in_s${s}L" value="${m[`s${s}L`]}" oninput="recalcSetsPreview()" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-center text-sm" placeholder="0" />
-            <input type="number" min="0" id="in_s${s}V" value="${m[`s${s}V`]}" oninput="recalcSetsPreview()" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-center text-sm" placeholder="0" />
+            <input type="number" min="0" id="in_s${s}L" value="${m[`s${s}L`]}" oninput="recalcSetsPreview()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center text-sm" placeholder="0" />
+            <input type="number" min="0" id="in_s${s}V" value="${m[`s${s}V`]}" oninput="recalcSetsPreview()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center text-sm" placeholder="0" />
           </div>`;
       }
       recalcSetsPreview();
@@ -1047,6 +1262,8 @@
 
       m.fecha = document.getElementById("editFecha").value;
       m.hora = document.getElementById("editHora").value;
+      m.mvp = document.getElementById("editMvpName").value.trim();
+
       if (editingContext === "playoff") {
         m.local = document.getElementById("editPlayoffLocal").value;
         m.visitante = document.getElementById("editPlayoffVisita").value;
@@ -1068,7 +1285,7 @@
             body: JSON.stringify({ action: "updateMatch", match: m, standings })
           });
         } else {
-          localStorage.setItem("voley_league_v3", JSON.stringify(state));
+          localStorage.setItem("voley_pride_v4", JSON.stringify(state));
         }
       } else {
         autoAdvancePlayoffs();
@@ -1083,18 +1300,20 @@
     // NAVEGACIÓN Y ADMIN
     // ==========================================
     function switchTab(tabName) {
-      ["standings", "fixtures", "playoffs", "teams", "stats", "setup"].forEach(t => {
+      ["standings", "fixtures", "playoffs", "teams", "stats", "payments", "setup"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
-          btn.classList.remove("bg-amber-500", "text-slate-900");
-          btn.classList.add("bg-slate-800", "text-slate-300");
+          btn.classList.remove("pride-btn", "text-white");
+          if (t !== "payments" && t !== "setup") {
+            btn.classList.add("bg-slate-900", "text-slate-300");
+          }
         }
       });
       document.getElementById(`view-${tabName}`).classList.remove("hidden");
       const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.remove("bg-slate-800", "text-slate-300");
-      activeBtn.classList.add("bg-amber-500", "text-slate-900");
+      activeBtn.classList.remove("bg-slate-900", "text-slate-300");
+      activeBtn.classList.add("pride-btn", "text-white");
     }
 
     function setJornada(j) { currentJornada = j; renderFixtures(); }
@@ -1105,6 +1324,7 @@
         isAdmin = false;
         document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Admin';
         document.getElementById("tab-setup").classList.add("hidden");
+        document.getElementById("tab-payments").classList.add("hidden");
         switchTab("standings");
         renderAll();
       } else {
@@ -1120,6 +1340,7 @@
         closeModal("adminModal");
         document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-unlock mr-1"></i> Salir Admin';
         document.getElementById("tab-setup").classList.remove("hidden");
+        document.getElementById("tab-payments").classList.remove("hidden");
         renderAll();
       } else {
         alert("Contraseña incorrecta");
