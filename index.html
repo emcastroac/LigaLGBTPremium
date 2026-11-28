@@ -221,25 +221,35 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 6: CONTROL DE PAGOS CON RUBROS DINÁMICOS (SOLO ADMIN) -->
+    <!-- SECCIÓN 6: CONTROL DE PAGOS CON COSTO Y DESCRIPCIÓN (SOLO ADMIN) -->
     <section id="view-payments" class="hidden space-y-5">
       <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
         <div>
-          <h2 class="font-bold text-emerald-400 text-base"><i class="fa-solid fa-cash-register mr-1.5"></i>Control de Pagos y Rubros</h2>
-          <p class="text-xs text-slate-400">Toca cada celda para cambiar entre <span class="text-emerald-400 font-semibold">Pagado (✓)</span>, <span class="text-amber-400 font-semibold">Parcial (½)</span> y <span class="text-rose-400 font-semibold">Pendiente (—)</span>.</p>
+          <h2 class="font-bold text-emerald-400 text-base"><i class="fa-solid fa-cash-register mr-1.5"></i>Control de Cobros, Costos y Adeudos</h2>
+          <p class="text-xs text-slate-400">Toca cada celda para alternar: <span class="text-emerald-400 font-semibold">Pagado (✓ = 100%)</span>, <span class="text-amber-400 font-semibold">Parcial (½ = 50%)</span>, <span class="text-rose-400 font-semibold">Pendiente (— = 0%)</span>.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="addPaymentColumn()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold rounded-lg text-xs transition">
-            <i class="fa-solid fa-plus mr-1"></i> Agregar Rubro
+          <button onclick="openRubroModal()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold rounded-lg text-xs transition">
+            <i class="fa-solid fa-plus mr-1"></i> Nuevo Rubro de Cobro
           </button>
           <button onclick="savePaymentsChanges()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition">
-            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Pagos en Sheets
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar en Sheets
           </button>
         </div>
       </div>
 
+      <!-- Tarjetas de Resumen Financiero -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="paymentSummaryCards"></div>
 
+      <!-- Catálogo de Rubros (Costo y Descripción) -->
+      <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-bold uppercase text-amber-400"><i class="fa-solid fa-tags mr-1.5"></i>Rubros Configurados (Toca el lápiz para editar costo o descripción)</h3>
+        </div>
+        <div id="rubrosCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Matriz de Pagos por Equipo -->
       <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -285,6 +295,34 @@
     </section>
 
   </main>
+
+  <!-- MODAL CREAR / EDITAR RUBRO DE COBRO -->
+  <div id="rubroModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-amber-400" id="rubroModalTitle">Nuevo Rubro de Cobro</h3>
+        <button onclick="closeModal('rubroModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-300 font-semibold block mb-1">Nombre del Rubro *</label>
+          <input type="text" id="rubroNameInput" placeholder="Ej. Inscripción, Arbitraje J1, Credenciales..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-slate-300 font-semibold block mb-1">Costo por Equipo ($ MXN) *</label>
+          <input type="number" min="0" step="10" id="rubroCostInput" placeholder="Ej. 350" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-slate-300 font-semibold block mb-1">Descripción / Concepto</label>
+          <textarea id="rubroDescInput" rows="2" placeholder="Ej. Pago de cancha, árbitro principal y anotador de la jornada." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('rubroModal')" class="px-4 py-2 bg-slate-800 rounded-lg text-sm">Cancelar</button>
+        <button onclick="saveRubroModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm">Aplicar Rubro</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL FICHA DE ESTADÍSTICAS INDIVIDUALES DEL EQUIPO -->
   <div id="teamStatsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -387,11 +425,25 @@
     let currentJornada = "ALL";
     let editingMatchId = null;
     let editingContext = "regular";
+    let editingRubroIndex = null;
+
+    const DEFAULT_RUBROS = [
+      { name: "Inscripción", cost: 1200, desc: "Registro oficial de equipo al torneo" },
+      { name: "Arb. J1", cost: 300, desc: "Arbitraje y cancha Jornada 1" },
+      { name: "Arb. J2", cost: 300, desc: "Arbitraje y cancha Jornada 2" },
+      { name: "Arb. J3", cost: 300, desc: "Arbitraje y cancha Jornada 3" },
+      { name: "Arb. J4", cost: 300, desc: "Arbitraje y cancha Jornada 4" },
+      { name: "Arb. J5", cost: 300, desc: "Arbitraje y cancha Jornada 5" },
+      { name: "Arb. J6", cost: 300, desc: "Arbitraje y cancha Jornada 6" },
+      { name: "Arb. J7", cost: 300, desc: "Arbitraje y cancha Jornada 7" },
+      { name: "Liguilla", cost: 350, desc: "Arbitraje Fase Final" }
+    ];
+
     let state = {
       teams: [],
       matches: [],
       playoffs: [],
-      paymentColumns: ["Inscripción", "Arb. J1", "Arb. J2", "Arb. J3", "Arb. J4", "Arb. J5", "Arb. J6", "Arb. J7", "Liguilla"],
+      paymentColumns: JSON.parse(JSON.stringify(DEFAULT_RUBROS)),
       payments: []
     };
 
@@ -402,6 +454,10 @@
           <label class="text-xs text-slate-400">Equipo ${i}</label>
           <input type="text" id="t_in_${i}" value="Equipo ${i}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm mt-0.5" />
         </div>`;
+    }
+
+    function formatMoney(num) {
+      return "$" + Number(num || 0).toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     }
 
     function updateCloudBadge() {
@@ -444,8 +500,12 @@
             state.teams = data.teams;
             state.matches = data.matches || [];
             state.playoffs = data.playoffs || [];
-            if (data.paymentColumns && data.paymentColumns.length > 0) state.paymentColumns = data.paymentColumns;
-            state.payments = (data.payments && data.payments.length > 0) ? data.payments : buildDefaultPayments(state.teams, state.paymentColumns);
+            state.paymentColumns = (data.paymentColumns && data.paymentColumns.length > 0)
+              ? data.paymentColumns
+              : JSON.parse(JSON.stringify(DEFAULT_RUBROS));
+            state.payments = (data.payments && data.payments.length > 0)
+              ? data.payments
+              : buildDefaultPayments(state.teams, state.paymentColumns);
           } else {
             loadDemoData();
           }
@@ -454,7 +514,7 @@
           loadDemoData();
         }
       } else {
-        const saved = localStorage.getItem("voley_pride_v5");
+        const saved = localStorage.getItem("voley_pride_v6");
         if (saved) state = JSON.parse(saved);
         else loadDemoData();
       }
@@ -465,7 +525,7 @@
     }
 
     async function syncToCloud(payload) {
-      localStorage.setItem("voley_pride_v5", JSON.stringify(state));
+      localStorage.setItem("voley_pride_v6", JSON.stringify(state));
       if (API_URL) {
         const icon = document.getElementById("syncIcon");
         icon.classList.add("fa-spin");
@@ -485,7 +545,7 @@
     function buildDefaultPayments(teams, columns) {
       return teams.map(t => {
         const statuses = {};
-        columns.forEach(c => statuses[c] = "Pendiente");
+        columns.forEach(c => statuses[c.name] = "Pendiente");
         return { teamId: t.id, teamName: t.name, statuses, notas: "" };
       });
     }
@@ -504,8 +564,9 @@
       state.teams = demo.map((d, idx) => ({ id: idx + 1, name: d.name, captain: "", color: d.color, logo: "" }));
       state.matches = buildBalancedRoundRobin(demo.map(d => d.name), "2027-02-27", 8, ["09:00", "10:15", "11:30", "12:45"]);
       state.playoffs = [];
+      state.paymentColumns = JSON.parse(JSON.stringify(DEFAULT_RUBROS));
       state.payments = buildDefaultPayments(state.teams, state.paymentColumns);
-      localStorage.setItem("voley_pride_v5", JSON.stringify(state));
+      localStorage.setItem("voley_pride_v6", JSON.stringify(state));
     }
 
     function syncSetupInputs() {
@@ -714,29 +775,67 @@
     }
 
     // ==========================================
-    // CONTROL DE PAGOS CON RUBROS DINÁMICOS
+    // CONTROL DE PAGOS CON COSTO Y DESCRIPCIÓN
     // ==========================================
-    function addPaymentColumn() {
-      const name = prompt("Nombre del nuevo rubro de pago (ej. Arbitraje J8, Multa, Credenciales, Uniforme):");
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      if (state.paymentColumns.includes(clean)) {
-        alert("Ese rubro ya existe.");
+    function openRubroModal(idx = null) {
+      editingRubroIndex = idx;
+      if (idx !== null) {
+        const r = state.paymentColumns[idx];
+        document.getElementById("rubroModalTitle").innerText = "Editar Rubro de Cobro";
+        document.getElementById("rubroNameInput").value = r.name;
+        document.getElementById("rubroCostInput").value = r.cost;
+        document.getElementById("rubroDescInput").value = r.desc || "";
+      } else {
+        document.getElementById("rubroModalTitle").innerText = "Nuevo Rubro de Cobro";
+        document.getElementById("rubroNameInput").value = "";
+        document.getElementById("rubroCostInput").value = "";
+        document.getElementById("rubroDescInput").value = "";
+      }
+      document.getElementById("rubroModal").classList.remove("hidden");
+    }
+
+    function saveRubroModal() {
+      const name = document.getElementById("rubroNameInput").value.trim();
+      const cost = Number(document.getElementById("rubroCostInput").value) || 0;
+      const desc = document.getElementById("rubroDescInput").value.trim();
+
+      if (!name) {
+        alert("Escribe el nombre del rubro.");
         return;
       }
-      state.paymentColumns.push(clean);
-      state.payments.forEach(p => {
-        if (!p.statuses) p.statuses = {};
-        p.statuses[clean] = "Pendiente";
-      });
+
+      if (editingRubroIndex !== null) {
+        const oldName = state.paymentColumns[editingRubroIndex].name;
+        state.paymentColumns[editingRubroIndex] = { name, cost, desc };
+        if (oldName !== name) {
+          state.payments.forEach(p => {
+            if (!p.statuses) p.statuses = {};
+            p.statuses[name] = p.statuses[oldName] || "Pendiente";
+            delete p.statuses[oldName];
+          });
+        }
+      } else {
+        if (state.paymentColumns.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+          alert("Ya existe un rubro con ese nombre.");
+          return;
+        }
+        state.paymentColumns.push({ name, cost, desc });
+        state.payments.forEach(p => {
+          if (!p.statuses) p.statuses = {};
+          p.statuses[name] = "Pendiente";
+        });
+      }
+
+      closeModal("rubroModal");
       renderPayments();
     }
 
-    function removePaymentColumn(colName) {
-      if (!confirm(`¿Eliminar la columna "${colName}" de pagos?`)) return;
-      state.paymentColumns = state.paymentColumns.filter(c => c !== colName);
+    function removePaymentColumn(idx) {
+      const col = state.paymentColumns[idx];
+      if (!confirm(`¿Eliminar el rubro "${col.name}" ($${col.cost})?`)) return;
+      state.paymentColumns.splice(idx, 1);
       state.payments.forEach(p => {
-        if (p.statuses) delete p.statuses[colName];
+        if (p.statuses) delete p.statuses[col.name];
       });
       renderPayments();
     }
@@ -760,7 +859,7 @@
         paymentColumns: state.paymentColumns,
         payments: state.payments
       });
-      alert("Registro de pagos y rubros guardado en Google Sheets.");
+      alert("Rubros, costos y pagos guardados en Google Sheets.");
     }
 
     function renderPayments() {
@@ -768,44 +867,70 @@
         state.payments = buildDefaultPayments(state.teams, state.paymentColumns);
       }
       const cols = state.paymentColumns;
-      let paidCount = 0, partialCount = 0, pendingCount = 0;
+
+      // Calcular totales financieros globales
+      let totalExpected = 0;
+      let totalCollected = 0;
 
       state.payments.forEach(p => {
         cols.forEach(c => {
-          const st = (p.statuses && p.statuses[c]) || "Pendiente";
-          if (st === "Pagado") paidCount++;
-          else if (st === "Parcial") partialCount++;
-          else pendingCount++;
+          const cost = Number(c.cost) || 0;
+          const st = (p.statuses && p.statuses[c.name]) || "Pendiente";
+          totalExpected += cost;
+          if (st === "Pagado") totalCollected += cost;
+          else if (st === "Parcial") totalCollected += cost * 0.5;
         });
       });
+      const totalPending = totalExpected - totalCollected;
 
       document.getElementById("paymentSummaryCards").innerHTML = `
         <div class="bg-slate-900 p-4 rounded-xl border border-emerald-500/30">
-          <div class="text-xs text-slate-400">Rubros Pagados</div>
-          <div class="text-2xl font-bold text-emerald-400 mt-1">${paidCount}</div>
-        </div>
-        <div class="bg-slate-900 p-4 rounded-xl border border-amber-500/30">
-          <div class="text-xs text-slate-400">Pagos Parciales</div>
-          <div class="text-2xl font-bold text-amber-400 mt-1">${partialCount}</div>
+          <div class="text-xs text-slate-400">Total Cobrado</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">${formatMoney(totalCollected)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">De ${formatMoney(totalExpected)} proyectados</div>
         </div>
         <div class="bg-slate-900 p-4 rounded-xl border border-rose-500/30">
-          <div class="text-xs text-slate-400">Rubros Pendientes</div>
-          <div class="text-2xl font-bold text-rose-400 mt-1">${pendingCount}</div>
+          <div class="text-xs text-slate-400">Saldo Por Cobrar</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1">${formatMoney(totalPending)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Suma de pendientes y parciales</div>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-amber-500/30">
+          <div class="text-xs text-slate-400">Costo Total por Equipo</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">${formatMoney(cols.reduce((acc, c) => acc + (Number(c.cost) || 0), 0))}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${cols.length} rubros activos</div>
         </div>`;
 
+      // Catálogo de rubros con costo y descripción
+      document.getElementById("rubrosCatalogGrid").innerHTML = cols.map((c, idx) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex justify-between items-start gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white text-xs truncate">${c.name}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[11px] shrink-0">${formatMoney(c.cost)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${c.desc || 'Sin descripción'}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openRubroModal(${idx})" class="p-1.5 text-slate-400 hover:text-amber-400 bg-slate-900 rounded" title="Editar costo o descripción">
+              <i class="fa-solid fa-pen text-[11px]"></i>
+            </button>
+            <button onclick="removePaymentColumn(${idx})" class="p-1.5 text-slate-400 hover:text-rose-400 bg-slate-900 rounded" title="Eliminar rubro">
+              <i class="fa-solid fa-trash text-[11px]"></i>
+            </button>
+          </div>
+        </div>`).join("");
+
+      // Encabezados de tabla
       document.getElementById("paymentsHead").innerHTML = `
         <tr>
           <th class="px-3 py-3">Equipo</th>
           ${cols.map(c => `
-            <th class="px-2 py-3 text-center whitespace-nowrap">
-              <div class="flex items-center justify-center gap-1">
-                <span>${c}</span>
-                <button onclick="removePaymentColumn('${c.replace(/'/g, "\\'")}')" class="text-slate-500 hover:text-rose-400 text-[10px]" title="Eliminar rubro">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
-              </div>
+            <th class="px-2 py-3 text-center whitespace-nowrap" title="${c.desc || ''}">
+              <div class="font-bold text-slate-200">${c.name}</div>
+              <div class="text-[10px] text-amber-400 font-normal">${formatMoney(c.cost)}</div>
             </th>`).join("")}
-          <th class="px-3 py-3">Notas / Adeudo</th>
+          <th class="px-3 py-3 text-right text-rose-400">Adeudo</th>
+          <th class="px-3 py-3">Notas / Abonos</th>
         </tr>`;
 
       const badgeStyle = {
@@ -814,27 +939,39 @@
         "Pendiente": "bg-rose-500/15 text-rose-400 border-rose-500/30"
       };
 
-      document.getElementById("paymentsBody").innerHTML = state.payments.map((p, idx) => `
-        <tr class="hover:bg-slate-800/40">
-          <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">
-            <div class="flex items-center gap-2">
-              ${getTeamBadgeHTML(p.teamName, "w-6 h-6 text-[10px]")}
-              <span>${p.teamName}</span>
-            </div>
-          </td>
-          ${cols.map(c => {
-            const st = (p.statuses && p.statuses[c]) || "Pendiente";
-            return `
-              <td class="px-1.5 py-2.5 text-center">
-                <button onclick="cyclePaymentStatus(${idx}, '${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded border text-[11px] font-semibold transition ${badgeStyle[st]}">
-                  ${st === "Pagado" ? "✓" : (st === "Parcial" ? "½" : "—")}
-                </button>
-              </td>`;
-          }).join("")}
-          <td class="px-3 py-2">
-            <input type="text" value="${p.notas || ''}" onchange="updatePaymentNote(${idx}, this.value)" placeholder="Ej. Debe $200 J2" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 w-36" />
-          </td>
-        </tr>`).join("");
+      document.getElementById("paymentsBody").innerHTML = state.payments.map((p, idx) => {
+        let teamDebt = 0;
+        const cellsHTML = cols.map(c => {
+          const st = (p.statuses && p.statuses[c.name]) || "Pendiente";
+          const cost = Number(c.cost) || 0;
+          if (st === "Pendiente") teamDebt += cost;
+          else if (st === "Parcial") teamDebt += cost * 0.5;
+
+          return `
+            <td class="px-1.5 py-2.5 text-center">
+              <button onclick="cyclePaymentStatus(${idx}, '${c.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded border text-[11px] font-semibold transition ${badgeStyle[st]}">
+                ${st === "Pagado" ? "✓" : (st === "Parcial" ? "½" : "—")}
+              </button>
+            </td>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                ${getTeamBadgeHTML(p.teamName, "w-6 h-6 text-[10px]")}
+                <span>${p.teamName}</span>
+              </div>
+            </td>
+            ${cellsHTML}
+            <td class="px-3 py-2.5 text-right font-bold whitespace-nowrap ${teamDebt > 0 ? 'text-rose-400' : 'text-emerald-400'}">
+              ${teamDebt > 0 ? formatMoney(teamDebt) : 'Al corriente'}
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${p.notas || ''}" onchange="updatePaymentNote(${idx}, this.value)" placeholder="Ej. Abonó $150 J2" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 w-36" />
+            </td>
+          </tr>`;
+      }).join("");
     }
 
     // ==========================================
@@ -878,7 +1015,7 @@
         } else if (sV > sL) {
           vis.pg++; loc.pp++;
           if (sL === 1) { vis.pts += 2; loc.pts += 1; vis.w21++; loc.l12++; }
-          else { vis.pts += 3; loc.pts += 0; vis.w20++; loc.l02++; }
+          else { vis.pts += 3; loc.pts += 0; vis.w20++; vis.l02++; }
         }
       });
 
@@ -1101,7 +1238,6 @@
           <div class="text-2xl font-bold text-cyan-400 mt-1">${totalSets ? (totalPts / totalSets).toFixed(1) : '0.0'}</div>
         </div>`;
 
-      // Ranking de MVPs
       const mvpSorted = getMvpRanking();
       const mvpDiv = document.getElementById("mvpRankingList");
       if (mvpSorted.length === 0) {
@@ -1283,7 +1419,6 @@
       document.getElementById("editHora").value = m.hora;
       document.getElementById("editMvpName").value = m.mvp || "";
 
-      // Sugerencias de MVPs ya registrados
       const mvps = getMvpRanking();
       document.getElementById("mvpSuggestions").innerHTML = mvps.map(([p]) => `<option value="${p}">`).join("");
 
