@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga de Voleibol - Sistema FIVB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold">
+          <i class="fa-solid fa-volleyball text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight" id="leagueTitle">Liga de Voleibol</h1>
+          <p class="text-xs text-slate-400">Formato FIVB · 3 de 5 Sets · 8 Equipos</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="loadData()" class="p-2 text-slate-300 hover:text-white bg-slate-700/50 rounded-lg" title="Actualizar datos">
+          <i class="fa-solid fa-rotate" id="syncIcon"></i>
+        </button>
+        <button onclick="toggleAdminModal()" id="adminBtn" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-lg text-sm transition">
+          <i class="fa-solid fa-lock mr-1"></i> Admin
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Tabs de Navegación -->
+  <div class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="flex gap-2 border-b border-slate-700 pb-3 overflow-x-auto">
+      <button onclick="switchTab('standings')" id="tab-standings" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-amber-500 text-slate-900">
+        <i class="fa-solid fa-trophy mr-1.5"></i> Tabla General
+      </button>
+      <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+        <i class="fa-solid fa-calendar-days mr-1.5"></i> Rol de Juegos
+      </button>
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-4 py-2 rounded-lg font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+        <i class="fa-solid fa-chart-simple mr-1.5"></i> Estadísticas
+      </button>
+      <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn hidden px-4 py-2 rounded-lg font-medium text-sm bg-rose-600 text-white">
+        <i class="fa-solid fa-gears mr-1.5"></i> Generar Torneo
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- SECCIÓN 1: TABLA GENERAL FIVB -->
+    <section id="view-standings" class="space-y-4">
+      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950/60 text-slate-300 text-xs uppercase border-b border-slate-700">
+              <tr>
+                <th class="px-3 py-3.5 text-center">#</th>
+                <th class="px-4 py-3.5">Equipo</th>
+                <th class="px-3 py-3.5 text-center" title="Partidos Jugados">PJ</th>
+                <th class="px-3 py-3.5 text-center text-emerald-400" title="Partidos Ganados">PG</th>
+                <th class="px-3 py-3.5 text-center text-rose-400" title="Partidos Perdidos">PP</th>
+                <th class="px-3 py-3.5 text-center font-bold text-amber-400" title="Puntos FIVB">PTS</th>
+                <th class="px-3 py-3.5 text-center" title="Sets a Favor">SF</th>
+                <th class="px-3 py-3.5 text-center" title="Sets en Contra">SC</th>
+                <th class="px-3 py-3.5 text-center" title="Cociente de Sets">Coc. Sets</th>
+                <th class="px-3 py-3.5 text-center" title="Puntos a Favor">PF</th>
+                <th class="px-3 py-3.5 text-center" title="Puntos en Contra">PC</th>
+                <th class="px-3 py-3.5 text-center" title="Cociente de Puntos">Coc. Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody" class="divide-y divide-slate-700/70"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 flex flex-wrap gap-4 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+        <span><strong class="text-slate-200">Sistema FIVB:</strong> Victoria 3-0 / 3-1 = 3 pts | Victoria 3-2 = 2 pts | Derrota 2-3 = 1 pt | Derrota 1-3 / 0-3 = 0 pts.</span>
+        <span><strong class="text-slate-200">Desempate:</strong> 1. PG &rarr; 2. PTS &rarr; 3. Cociente Sets &rarr; 4. Cociente Puntos.</span>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: ROL DE JUEGOS -->
+    <section id="view-fixtures" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="jornadaFilters"></div>
+      </div>
+      <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SECCIÓN 3: ESTADÍSTICAS GENERALES -->
+    <section id="view-stats" class="hidden space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+          <h3 class="font-bold text-amber-400 mb-3"><i class="fa-solid fa-fire mr-2"></i>Desglose de Resultados por Equipo</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="text-slate-400 border-b border-slate-700">
+                <tr>
+                  <th class="py-2">Equipo</th>
+                  <th class="py-2 text-center">3-0</th>
+                  <th class="py-2 text-center">3-1</th>
+                  <th class="py-2 text-center">3-2</th>
+                  <th class="py-2 text-center">2-3</th>
+                  <th class="py-2 text-center">1-3</th>
+                  <th class="py-2 text-center">0-3</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="divide-y divide-slate-700/50"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-amber-400"><i class="fa-solid fa-ranking-star mr-2"></i>Líderes del Torneo</h3>
+          <div id="leadersList" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: CONFIGURACIÓN INICIAL (SOLO ADMIN) -->
+    <section id="view-setup" class="hidden max-w-2xl mx-auto bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-amber-400">Configurar Liga y Generar Roles Automáticos</h2>
+        <p class="text-sm text-slate-400 mt-1">Ingresa los 8 equipos. El sistema creará las 7 jornadas (todos contra todos) programadas cada 8 días.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="teamInputs"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Fecha Jornada 1</label>
+          <input type="date" id="startDate" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Intervalo entre jornadas (días)</label>
+          <input type="number" id="dayInterval" value="8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <button onclick="generateTournament()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-lg transition">
+        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generar Calendario y Reiniciar Liga
+      </button>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="font-bold text-lg">Acceso Administrador</h3>
+      <p class="text-xs text-slate-400">Ingresa la contraseña para capturar marcadores o generar el rol de juegos.</p>
+      <input type="password" id="adminPassInput" placeholder="Contraseña (admin123)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('adminModal')" class="px-4 py-2 bg-slate-700 rounded-lg text-sm">Cancelar</button>
+        <button onclick="loginAdmin()" class="px-4 py-2 bg-amber-500 text-slate-900 font-semibold rounded-lg text-sm">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CAPTURA DE MARCADOR -->
+  <div id="matchModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="font-bold text-base text-amber-400" id="modalMatchTitle">Capturar Resultado</h3>
+        <button onclick="closeModal('matchModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Fecha</label>
+          <input type="date" id="editFecha" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Hora</label>
+          <input type="time" id="editHora" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5" />
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700 space-y-2">
+        <div class="grid grid-cols-3 text-xs font-semibold text-slate-400 text-center pb-1">
+          <span>Set</span>
+          <span id="lblLocal" class="text-slate-200 truncate">Local</span>
+          <span id="lblVisita" class="text-slate-200 truncate">Visitante</span>
+        </div>
+        <div id="setsInputsContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-900 px-4 py-2.5 rounded-lg border border-slate-700">
+        <span class="text-xs text-slate-400">Marcador Global (Sets):</span>
+        <span class="font-bold text-lg text-amber-400" id="liveSetsPreview">0 - 0</span>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('matchModal')" class="px-4 py-2 bg-slate-700 rounded-lg text-sm">Cancelar</button>
+        <button onclick="saveMatchResult()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-lg text-sm">
+          Guardar Partido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN PRINCIPAL
+    // ==========================================
+    const API_URL = ""; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
+    const ADMIN_PASS = "admin123"; // <-- CAMBIA TU CONTRASEÑA AQUÍ
+
+    let isAdmin = false;
+    let currentJornada = "ALL";
+    let editingMatchId = null;
+    let state = { teams: [], matches: [] };
+
+    // Inicializar inputs de los 8 equipos
+    const teamInputsDiv = document.getElementById("teamInputs");
+    for (let i = 1; i <= 8; i++) {
+      teamInputsDiv.innerHTML += `
+        <div>
+          <label class="text-xs text-slate-400">Equipo ${i}</label>
+          <input type="text" id="t_in_${i}" value="Equipo ${i}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mt-0.5" />
+        </div>`;
+    }
+    document.getElementById("startDate").valueAsDate = new Date();
+
+    // ==========================================
+    // CARGA Y GUARDADO DE DATOS
+    // ==========================================
+    async function loadData() {
+      const icon = document.getElementById("syncIcon");
+      icon.classList.add("fa-spin");
+
+      if (API_URL) {
+        try {
+          const res = await fetch(API_URL);
+          const data = await res.json();
+          if (data.teams && data.teams.length > 0) {
+            state = data;
+          } else {
+            loadDemoData();
+          }
+        } catch (err) {
+          console.error("Error conectando a API:", err);
+          loadDemoData();
+        }
+      } else {
+        const saved = localStorage.getItem("voley_league_demo");
+        if (saved) state = JSON.parse(saved);
+        else loadDemoData();
+      }
+
+      icon.classList.remove("fa-spin");
+      renderAll();
+    }
+
+    function loadDemoData() {
+      const demoTeams = ["Valkirias", "Némesis", "Titanes", "Fénix", "Halcones", "Espartanos", "Dragones", "Águilas"];
+      state.teams = demoTeams.map((name, idx) => ({ id: idx + 1, name }));
+      state.matches = buildRoundRobin(demoTeams, new Date().toISOString().split("T")[0], 8);
+      localStorage.setItem("voley_league_demo", JSON.stringify(state));
+    }
+
+    // ==========================================
+    // ALGORITMO ROUND ROBIN (8 EQUIPOS = 7 JORNADAS)
+    // ==========================================
+    function buildRoundRobin(teamNames, startDateStr, intervalDays) {
+      const list = [...teamNames];
+      const n = list.length;
+      const rounds = n - 1;
+      const matchesPerRound = n / 2;
+      const matches = [];
+      let matchId = 1;
+      const defaultHours = ["09:00", "10:30", "12:00", "13:30"];
+
+      for (let r = 0; r < rounds; r++) {
+        const d = new Date(startDateStr + "T12:00:00");
+        d.setDate(d.getDate() + r * intervalDays);
+        const dateFormatted = d.toISOString().split("T")[0];
+
+        for (let m = 0; m < matchesPerRound; m++) {
+          const home = list[m];
+          const away = list[n - 1 - m];
+          matches.push({
+            id: matchId++,
+            jornada: r + 1,
+            fecha: dateFormatted,
+            hora: defaultHours[m % defaultHours.length],
+            local: r % 2 === 0 ? home : away,
+            visitante: r % 2 === 0 ? away : home,
+            setsLocal: 0, setsVisita: 0,
+            s1L: "", s1V: "", s2L: "", s2V: "", s3L: "", s3V: "", s4L: "", s4V: "", s5L: "", s5V: "",
+            estado: "Pendiente"
+          });
+        }
+        // Rotación manteniendo fijo el índice 0
+        list.splice(1, 0, list.pop());
+      }
+      return matches;
+    }
+
+    async function generateTournament() {
+      if (!confirm("¿Seguro? Esto borrará los resultados actuales y creará un torneo nuevo de 7 jornadas.")) return;
+      const names = [];
+      for (let i = 1; i <= 8; i++) {
+        const val = document.getElementById(`t_in_${i}`).value.trim() || `Equipo ${i}`;
+        names.push(val);
+      }
+      const startDate = document.getElementById("startDate").value;
+      const interval = parseInt(document.getElementById("dayInterval").value) || 8;
+
+      const matches = buildRoundRobin(names, startDate, interval);
+      state.teams = names.map((name, i) => ({ id: i + 1, name }));
+      state.matches = matches;
+
+      if (API_URL) {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "initLeague", teams: names, matches })
+        });
+      } else {
+        localStorage.setItem("voley_league_demo", JSON.stringify(state));
+      }
+
+      alert("¡Torneo generado con éxito!");
+      switchTab("fixtures");
+      renderAll();
+    }
+
+    // ==========================================
+    // CÁLCULO DE TABLA Y ESTADÍSTICAS FIVB
+    // ==========================================
+    function calculateStandings() {
+      const stats = {};
+      state.teams.forEach(t => {
+        stats[t.name] = {
+          name: t.name, pj: 0, pg: 0, pp: 0, pts: 0,
+          sf: 0, sc: 0, pf: 0, pc: 0,
+          w30: 0, w31: 0, w32: 0, l23: 0, l13: 0, l03: 0
+        };
+      });
+
+      state.matches.forEach(m => {
+        if (m.estado !== "Finalizado") return;
+        const loc = stats[m.local];
+        const vis = stats[m.visitante];
+        if (!loc || !vis) return;
+
+        const sL = Number(m.setsLocal);
+        const sV = Number(m.setsVisita);
+
+        let pL = 0, pV = 0;
+        for (let s = 1; s <= 5; s++) {
+          pL += Number(m[`s${s}L`] || 0);
+          pV += Number(m[`s${s}V`] || 0);
+        }
+
+        loc.pj++; vis.pj++;
+        loc.sf += sL; loc.sc += sV;
+        vis.sf += sV; vis.sc += sL;
+        loc.pf += pL; loc.pc += pV;
+        vis.pf += pV; vis.pc += pL;
+
+        if (sL > sV) {
+          loc.pg++; vis.pp++;
+          if (sV === 2) { loc.pts += 2; vis.pts += 1; loc.w32++; vis.l23++; }
+          else { loc.pts += 3; vis.pts += 0; if (sV === 0) { loc.w30++; vis.l03++; } else { loc.w31++; vis.l13++; } }
+        } else if (sV > sL) {
+          vis.pg++; loc.pp++;
+          if (sL === 2) { vis.pts += 2; loc.pts += 1; vis.w32++; loc.l23++; }
+          else { vis.pts += 3; loc.pts += 0; if (sL === 0) { vis.w30++; loc.l03++; } else { vis.w31++; loc.l13++; } }
+        }
+      });
+
+      return Object.values(stats).sort((a, b) => {
+        if (b.pg !== a.pg) return b.pg - a.pg;
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        const setRatioA = a.sc === 0 ? (a.sf > 0 ? 999 : 0) : a.sf / a.sc;
+        const setRatioB = b.sc === 0 ? (b.sf > 0 ? 999 : 0) : b.sf / b.sc;
+        if (setRatioB !== setRatioA) return setRatioB - setRatioA;
+        const ptsRatioA = a.pc === 0 ? (a.pf > 0 ? 999 : 0) : a.pf / a.pc;
+        const ptsRatioB = b.pc === 0 ? (b.pf > 0 ? 999 : 0) : b.pf / b.pc;
+        return ptsRatioB - ptsRatioA;
+      });
+    }
+
+    // ==========================================
+    // RENDERIZADO DE INTERFAZ
+    // ==========================================
+    function renderAll() {
+      const standings = calculateStandings();
+      renderStandings(standings);
+      renderFixtures();
+      renderStats(standings);
+    }
+
+    function renderStandings(standings) {
+      const tbody = document.getElementById("standingsBody");
+      tbody.innerHTML = standings.map((t, i) => {
+        const cocSets = t.sc === 0 ? (t.sf > 0 ? "MAX" : "0.00") : (t.sf / t.sc).toFixed(2);
+        const cocPts = t.pc === 0 ? (t.pf > 0 ? "MAX" : "0.00") : (t.pf / t.pc).toFixed(3);
+        const badgeColor = i < 4 ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" : "bg-slate-700 text-slate-300 border-slate-600";
+        return `
+          <tr class="hover:bg-slate-700/30 transition">
+            <td class="px-3 py-3 text-center">
+              <span class="inline-block w-6 h-6 leading-6 rounded-full text-xs font-bold border ${badgeColor}">${i + 1}</span>
+            </td>
+            <td class="px-4 py-3 font-semibold text-white">${t.name}</td>
+            <td class="px-3 py-3 text-center">${t.pj}</td>
+            <td class="px-3 py-3 text-center text-emerald-400 font-medium">${t.pg}</td>
+            <td class="px-3 py-3 text-center text-rose-400">${t.pp}</td>
+            <td class="px-3 py-3 text-center font-bold text-amber-400 text-base">${t.pts}</td>
+            <td class="px-3 py-3 text-center">${t.sf}</td>
+            <td class="px-3 py-3 text-center">${t.sc}</td>
+            <td class="px-3 py-3 text-center text-slate-300">${cocSets}</td>
+            <td class="px-3 py-3 text-center">${t.pf}</td>
+            <td class="px-3 py-3 text-center">${t.pc}</td>
+            <td class="px-3 py-3 text-center text-slate-300">${cocPts}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderFixtures() {
+      const filtersDiv = document.getElementById("jornadaFilters");
+      const jornadas = ["ALL", 1, 2, 3, 4, 5, 6, 7];
+      filtersDiv.innerHTML = jornadas.map(j => {
+        const active = currentJornada == j ? "bg-amber-500 text-slate-900 font-bold" : "bg-slate-800 text-slate-300 hover:bg-slate-700";
+        const label = j === "ALL" ? "Todas" : `J${j}`;
+        return `<button onclick="setJornada('${j}')" class="px-3 py-1.5 rounded-lg text-xs transition ${active}">${label}</button>`;
+      }).join("");
+
+      const filtered = currentJornada === "ALL" ? state.matches : state.matches.filter(m => m.jornada == currentJornada);
+      const grid = document.getElementById("matchesGrid");
+
+      grid.innerHTML = filtered.map(m => {
+        const isDone = m.estado === "Finalizado";
+        const setsDetail = [];
+        for (let s = 1; s <= 5; s++) {
+          if (m[`s${s}L`] !== "" && m[`s${s}V`] !== "") setsDetail.push(`${m[`s${s}L`]}-${m[`s${s}V`]}`);
+        }
+        return `
+          <div class="bg-slate-800 border ${isDone ? 'border-slate-700' : 'border-slate-700/60'} rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex justify-between items-center text-xs text-slate-400">
+              <span class="font-semibold text-amber-400">Jornada ${m.jornada}</span>
+              <span><i class="fa-regular fa-calendar mr-1"></i>${m.fecha} · ${m.hora} hrs</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 my-1">
+              <div class="flex-1 text-right font-bold text-base ${isDone && m.setsLocal > m.setsVisita ? 'text-emerald-400' : 'text-white'}">${m.local}</div>
+              <div class="px-3 py-1.5 bg-slate-900 rounded-lg border border-slate-700 font-mono font-bold text-lg text-amber-400">
+                ${isDone ? `${m.setsLocal} - ${m.setsVisita}` : 'VS'}
+              </div>
+              <div class="flex-1 text-left font-bold text-base ${isDone && m.setsVisita > m.setsLocal ? 'text-emerald-400' : 'text-white'}">${m.visitante}</div>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-700/60 text-xs">
+              <span class="text-slate-400">${setsDetail.length ? `Sets: ${setsDetail.join(' | ')}` : 'Pendiente por jugar'}</span>
+              ${isAdmin ? `<button onclick="openEditMatch(${m.id})" class="px-2.5 py-1 bg-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-slate-900 rounded font-medium transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Capturar
+              </button>` : `<span class="px-2 py-0.5 rounded ${isDone ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700 text-slate-400'}">${m.estado}</span>`}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderStats(standings) {
+      const played = state.matches.filter(m => m.estado === "Finalizado");
+      let totalSets = 0, totalPts = 0;
+      played.forEach(m => {
+        totalSets += Number(m.setsLocal) + Number(m.setsVisita);
+        for (let s = 1; s <= 5; s++) totalPts += Number(m[`s${s}L`] || 0) + Number(m[`s${s}V`] || 0);
+      });
+
+      document.getElementById("kpiCards").innerHTML = `
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400">Partidos Jugados</div>
+          <div class="text-2xl font-bold text-white mt-1">${played.length} <span class="text-xs font-normal text-slate-500">/ ${state.matches.length}</span></div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400">Sets Disputados</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">${totalSets}</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400">Puntos Totales</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">${totalPts}</div>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <div class="text-xs text-slate-400">Promedio Pts / Set</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1">${totalSets ? (totalPts / totalSets).toFixed(1) : '0.0'}</div>
+        </div>`;
+
+      document.getElementById("breakdownBody").innerHTML = standings.map(t => `
+        <tr>
+          <td class="py-2 font-medium text-white">${t.name}</td>
+          <td class="py-2 text-center text-emerald-400">${t.w30}</td>
+          <td class="py-2 text-center text-emerald-400">${t.w31}</td>
+          <td class="py-2 text-center text-amber-400">${t.w32}</td>
+          <td class="py-2 text-center text-orange-400">${t.l23}</td>
+          <td class="py-2 text-center text-rose-400">${t.l13}</td>
+          <td class="py-2 text-center text-rose-400">${t.l03}</td>
+        </tr>`).join("");
+
+      const bestAttack = [...standings].sort((a, b) => b.pf - a.pf)[0];
+      const bestDefense = [...standings].filter(t => t.pj > 0).sort((a, b) => (a.pc / a.pj) - (b.pc / b.pj))[0];
+      const leader = standings[0];
+
+      document.getElementById("leadersList").innerHTML = `
+        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+          <span class="text-slate-400">Líder General</span>
+          <span class="font-bold text-amber-400">${leader ? `${leader.name} (${leader.pts} pts)` : '-'}</span>
+        </div>
+        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+          <span class="text-slate-400">Mejor Ofensiva (Puntos anotados)</span>
+          <span class="font-bold text-emerald-400">${bestAttack && bestAttack.pf > 0 ? `${bestAttack.name} (${bestAttack.pf} pts)` : '-'}</span>
+        </div>
+        <div class="flex justify-between items-center bg-slate-900/70 p-3 rounded-lg">
+          <span class="text-slate-400">Mejor Defensiva (Menos pts/partido)</span>
+          <span class="font-bold text-sky-400">${bestDefense ? `${bestDefense.name} (${(bestDefense.pc / bestDefense.pj).toFixed(1)} pts/pj)` : '-'}</span>
+        </div>`;
+    }
+
+    // ==========================================
+    // CAPTURA DE PARTIDO Y CÁLCULO DE SETS
+    // ==========================================
+    function openEditMatch(id) {
+      const m = state.matches.find(x => x.id == id);
+      if (!m) return;
+      editingMatchId = id;
+      document.getElementById("modalMatchTitle").innerText = `Jornada ${m.jornada}: ${m.local} vs ${m.visitante}`;
+      document.getElementById("lblLocal").innerText = m.local;
+      document.getElementById("lblVisita").innerText = m.visitante;
+      document.getElementById("editFecha").value = m.fecha;
+      document.getElementById("editHora").value = m.hora;
+
+      const container = document.getElementById("setsInputsContainer");
+      container.innerHTML = "";
+      for (let s = 1; s <= 5; s++) {
+        container.innerHTML += `
+          <div class="grid grid-cols-3 gap-2 items-center text-center">
+            <span class="text-xs text-slate-400">Set ${s} ${s === 5 ? '(15 pts)' : ''}</span>
+            <input type="number" min="0" id="in_s${s}L" value="${m[`s${s}L`]}" oninput="recalcSetsPreview()" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-center text-sm" placeholder="0" />
+            <input type="number" min="0" id="in_s${s}V" value="${m[`s${s}V`]}" oninput="recalcSetsPreview()" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-center text-sm" placeholder="0" />
+          </div>`;
+      }
+      recalcSetsPreview();
+      document.getElementById("matchModal").classList.remove("hidden");
+    }
+
+    function recalcSetsPreview() {
+      let sL = 0, sV = 0;
+      for (let s = 1; s <= 5; s++) {
+        const l = document.getElementById(`in_s${s}L`).value;
+        const v = document.getElementById(`in_s${s}V`).value;
+        if (l !== "" && v !== "") {
+          if (Number(l) > Number(v)) sL++;
+          else if (Number(v) > Number(l)) sV++;
+        }
+      }
+      document.getElementById("liveSetsPreview").innerText = `${sL} - ${sV}`;
+      return { sL, sV };
+    }
+
+    async function saveMatchResult() {
+      const m = state.matches.find(x => x.id == editingMatchId);
+      const { sL, sV } = recalcSetsPreview();
+
+      if (sL < 3 && sV < 3 && (sL > 0 || sV > 0)) {
+        if (!confirm("Ningún equipo ha llegado a 3 sets ganados. ¿Guardar de todas formas como finalizado?")) return;
+      }
+
+      m.fecha = document.getElementById("editFecha").value;
+      m.hora = document.getElementById("editHora").value;
+      for (let s = 1; s <= 5; s++) {
+        m[`s${s}L`] = document.getElementById(`in_s${s}L`).value;
+        m[`s${s}V`] = document.getElementById(`in_s${s}V`).value;
+      }
+      m.setsLocal = sL;
+      m.setsVisita = sV;
+      m.estado = (sL === 0 && sV === 0) ? "Pendiente" : "Finalizado";
+
+      if (API_URL) {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "updateMatch", match: m })
+        });
+      } else {
+        localStorage.setItem("voley_league_demo", JSON.stringify(state));
+      }
+
+      closeModal("matchModal");
+      renderAll();
+    }
+
+    // ==========================================
+    // UTILIDADES DE INTERFAZ
+    // ==========================================
+    function switchTab(tabName) {
+      ["standings", "fixtures", "stats", "setup"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add("hidden");
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.classList.remove("bg-amber-500", "text-slate-900");
+          btn.classList.add("bg-slate-800", "text-slate-300");
+        }
+      });
+      document.getElementById(`view-${tabName}`).classList.remove("hidden");
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.remove("bg-slate-800", "text-slate-300");
+      activeBtn.classList.add("bg-amber-500", "text-slate-900");
+    }
+
+    function setJornada(j) { currentJornada = j; renderFixtures(); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function toggleAdminModal() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Admin';
+        document.getElementById("tab-setup").classList.add("hidden");
+        switchTab("standings");
+        renderFixtures();
+      } else {
+        document.getElementById("adminModal").classList.remove("hidden");
+      }
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        document.getElementById("adminPassInput").value = "";
+        closeModal("adminModal");
+        document.getElementById("adminBtn").innerHTML = '<i class="fa-solid fa-unlock mr-1"></i> Salir Admin';
+        document.getElementById("tab-setup").classList.remove("hidden");
+        renderFixtures();
+      } else {
+        alert("Contraseña incorrecta");
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
